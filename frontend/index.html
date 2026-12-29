@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mettur MeatBox — Fresh Meat, Fish & Eggs in P.N. Patti, Mettur</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Google Maps Places API (Autocomplete) -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDpqE308N09cJO9jpr8NPJKny4JJoPR_Ns&libraries=places" async defer></script>
+  <style>
+    /* Keep Google Places dropdown above the checkout modal */
+    .pac-container { z-index: 9999 !important; }
+
+    /* Smooth scrolling */
+    html { scroll-behavior: smooth; }
+
+    /* Subtle Announcement Ticker */
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerScroll 28s linear infinite;
+    }
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Smooth Ken Burns zoom + text reveal for Hero Slider */
+    .hero-slide {
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 0.8s ease, transform 5s ease-out;
+      pointer-events: none;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+      z-index: 1;
+    }
+    .hero-slide .slide-text > * {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .hero-slide.active .slide-text > *:nth-child(1) { opacity: 1; transform: translateY(0); transition-delay: 0.15s; }
+    .hero-slide.active .slide-text > *:nth-child(2) { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }
+    .hero-slide.active .slide-text > *:nth-child(3) { opacity: 1; transform: translateY(0); transition-delay: 0.45s; }
+    .hero-slide.active .slide-text > *:nth-child(4) { opacity: 1; transform: translateY(0); transition-delay: 0.6s; }
+
+    @keyframes slideProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .progress-fill.running {
+      animation: slideProgress 5s linear forwards;
+    }
+
+    /* Card entrance & subtle hover lift */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-enter {
+      animation: fadeUp 0.45s ease both;
+    }
+    .product-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Cart badge pop animation */
+    @keyframes popBadge {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+    .badge-pop {
+      animation: popBadge 0.3s ease;
+    }
+
+    /* Modal gentle scale-in */
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-panel {
+      animation: modalIn 0.22s ease-out;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { red: '#D11243', dark: '#9B0B30', soft: '#FFF1F4' }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- ANNOUNCEMENT TICKER -->
+  <div class="bg-brand-red text-white text-[11px] font-bold py-1.5 overflow-hidden select-none">
+    <div class="ticker-track space-x-10 whitespace-nowrap">
+      <span><i class="fa-solid fa-location-dot mr-1.5"></i>Delivering Exclusively in P.N. Patti, Mettur (636402)</span>
+      <span><i class="fa-solid fa-truck-fast mr-1.5"></i>Free Delivery on Orders Above ₹499</span>
+      <span><i class="fa-solid fa-tag mr-1.5"></i>Use Code <b>20FLAT</b> for ₹50 Off (Orders ₹249+)</span>
+      <span><i class="fa-solid fa-clock mr-1.5"></i>Open Daily: 5:00 AM – 10:00 PM (Mutton till 4:00 PM)</span>
+      <span><i class="fa-solid fa-location-dot mr-1.5"></i>Delivering Exclusively in P.N. Patti, Mettur (636402)</span>
+      <span><i class="fa-solid fa-truck-fast mr-1.5"></i>Free Delivery on Orders Above ₹499</span>
+      <span><i class="fa-solid fa-tag mr-1.5"></i>Use Code <b>20FLAT</b> for ₹50 Off (Orders ₹249+)</span>
+      <span><i class="fa-solid fa-clock mr-1.5"></i>Open Daily: 5:00 AM – 10:00 PM (Mutton till 4:00 PM)</span>
+    </div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <div class="flex items-center space-x-2.5 shrink-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-red to-brand-dark text-white flex items-center justify-center font-black text-lg shadow-sm hover:scale-105 transition">
+          <i class="fa-solid fa-drumstick-bite"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black leading-none text-slate-900">Mettur MeatBox</h1>
+          <p class="text-[11px] text-slate-500 font-medium">P.N. Patti (636402) Fresh Delivery</p>
+        </div>
+      </div>
+
+      <!-- Search Bar (Desktop) -->
+      <div class="hidden md:flex flex-1 max-w-md mx-4">
+        <div class="relative w-full">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="searchInputDesktop" type="text" placeholder="Search chicken, mutton, fish, முட்டை..."
+            oninput="handleSearch(this.value)"
+            class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs font-medium outline-none focus:border-brand-red focus:bg-white transition" />
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center space-x-2 sm:space-x-2.5">
+        <button onclick="openMyOrdersModal()"
+          class="hidden sm:flex items-center space-x-1.5 text-xs font-bold text-slate-700 hover:text-brand-red bg-slate-100 hover:bg-brand-soft px-3.5 py-2 rounded-xl transition">
+          <i class="fa-solid fa-box"></i>
+          <span>My Orders</span>
+        </button>
+
+        <button onclick="openAuthModal()"
+          class="flex items-center space-x-1.5 text-xs font-bold text-slate-700 hover:text-brand-red bg-slate-100 hover:bg-brand-soft px-3.5 py-2 rounded-xl transition">
+          <i class="fa-solid fa-user"></i>
+          <span id="userNavLabel" class="max-w-[120px] truncate">Login / Signup</span>
+        </button>
+
+        <button onclick="openCartDrawer()"
+          class="relative flex items-center space-x-2 bg-brand-red hover:bg-brand-dark text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span id="cartSubtotal">₹0</span>
+          <span id="cartCount" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-black flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search Bar (Mobile) -->
+    <div class="md:hidden px-4 pb-3">
+      <div class="relative w-full">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input id="searchInputMobile" type="text" placeholder="Search chicken, mutton, fish..."
+          oninput="handleSearch(this.value)"
+          class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs font-medium outline-none focus:border-brand-red focus:bg-white transition" />
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-8">
+
+    <!-- HERO SLIDESHOW (IMAGES + VIDEO + ANIMATED TEXT) -->
+    <section id="heroSlider"
+      class="relative w-full h-[360px] sm:h-[460px] lg:h-[520px] rounded-3xl overflow-hidden shadow-xl bg-slate-900 select-none group">
+
+      <!-- SLIDE 1: Image (Chicken) -->
+      <div class="hero-slide active absolute inset-0 w-full h-full">
+        <img src="https://lumenfabriccare.atlasgeotech.com/1798362242275.png?auto=format&fit=crop&w=1400&q=80"
+          alt="Fresh Chicken" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
+        <div class="slide-text absolute inset-0 flex flex-col justify-center p-6 sm:p-12 max-w-xl text-white space-y-3">
+          <span class="w-fit text-[10px] font-black uppercase tracking-wider bg-brand-red px-3 py-1 rounded-full shadow-sm">
+            Fresh • Never Frozen
+          </span>
+          <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight drop-shadow">Farm Fresh Chicken Cuts</h2>
+          <p class="text-xs sm:text-sm text-white/90">Cleaned, hygienic & delivered fresh in P.N. Patti (636402).</p>
+          <div class="pt-1">
+            <button onclick="document.querySelectorAll('.cat-btn')[1]?.click(); document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' });"
+              class="bg-white text-brand-red hover:bg-red-50 text-xs font-bold px-5 py-2.5 rounded-xl shadow-md hover:scale-105 active:scale-95 transition">
+              Shop Chicken <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 2: Video (Cutting / Cooking Promo) -->
+      <div class="hero-slide absolute inset-0 w-full h-full">
+        <video class="w-full h-full object-cover" muted loop playsinline autoplay preload="metadata"
+          poster="https://lumenfabriccare.atlasgeotech.com/1798379064937.png?auto=format&fit=crop&w=1400&q=80">
+          <source src="https://assets.mixkit.co/videos/preview/mixkit-chef-cutting-raw-meat-on-a-wooden-board-42874-large.mp4" type="video/mp4" />
+        </video>
+        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
+        <div class="slide-text absolute inset-0 flex flex-col justify-center p-6 sm:p-12 max-w-xl text-white space-y-3">
+          <span class="w-fit text-[10px] font-black uppercase tracking-wider bg-amber-500 text-slate-900 px-3 py-1 rounded-full shadow-sm">
+            <i class="fa-solid fa-play mr-1"></i> Custom Cut to Order
+          </span>
+          <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight drop-shadow">Hygienic Cutting, Every Time</h2>
+          <p class="text-xs sm:text-sm text-white/90">Cut fresh only after you order. Use code <b>20FLAT</b> for ₹50 off.</p>
+          <div class="pt-1">
+            <button onclick="openCartDrawer()"
+              class="bg-brand-red hover:bg-brand-dark text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-md hover:scale-105 active:scale-95 transition">
+              View Cart <i class="fa-solid fa-cart-shopping ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 3: Image (Mutton) -->
+      <div class="hero-slide absolute inset-0 w-full h-full">
+        <img src="https://lumenfabriccare.atlasgeotech.com/1798360721090.png?auto=format&fit=crop&w=1400&q=80"
+          alt="Tender Goat Mutton" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
+        <div class="slide-text absolute inset-0 flex flex-col justify-center p-6 sm:p-12 max-w-xl text-white space-y-3">
+          <span class="w-fit text-[10px] font-black uppercase tracking-wider bg-emerald-500 px-3 py-1 rounded-full shadow-sm">
+            Daily Until 4:00 PM
+          </span>
+          <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight drop-shadow">Tender Goat & Mutton</h2>
+          <p class="text-xs sm:text-sm text-white/90">Accurate weight & soft curry cuts ready for your kitchen.</p>
+          <div class="pt-1">
+            <button onclick="document.querySelectorAll('.cat-btn')[2]?.click(); document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' });"
+              class="bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold px-5 py-2.5 rounded-xl shadow-md hover:scale-105 active:scale-95 transition">
+              Shop Mutton <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 4: Image (Mettur Dam Fish) -->
+      <div class="hero-slide absolute inset-0 w-full h-full">
+        <img src="https://lumenfabriccare.atlasgeotech.com/1798360340181.png?auto=format&fit=crop&w=1400&q=80"
+          alt="Fresh Mettur Fish" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
+        <div class="slide-text absolute inset-0 flex flex-col justify-center p-6 sm:p-12 max-w-xl text-white space-y-3">
+          <span class="w-fit text-[10px] font-black uppercase tracking-wider bg-sky-500 px-3 py-1 rounded-full shadow-sm">
+            Daily Morning Catch
+          </span>
+          <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight drop-shadow">Fresh Mettur Dam Fish</h2>
+          <p class="text-xs sm:text-sm text-white/90">Descaled, gutted & packed clean with zero chemicals.</p>
+          <div class="pt-1">
+            <button onclick="document.querySelectorAll('.cat-btn')[3]?.click(); document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' });"
+              class="bg-white text-sky-700 hover:bg-sky-50 text-xs font-bold px-5 py-2.5 rounded-xl shadow-md hover:scale-105 active:scale-95 transition">
+              Shop Fish <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 5: Image (Fast Delivery & Eggs) -->
+      <div class="hero-slide absolute inset-0 w-full h-full">
+        <img src="https://lumenfabriccare.atlasgeotech.com/1798379102603.png?auto=format&fit=crop&w=1400&q=80"
+          alt="Farm Eggs & Delivery" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
+        <div class="slide-text absolute inset-0 flex flex-col justify-center p-6 sm:p-12 max-w-xl text-white space-y-3">
+          <span class="w-fit text-[10px] font-black uppercase tracking-wider bg-brand-red px-3 py-1 rounded-full shadow-sm">
+            Open 5:00 AM – 10:00 PM
+          </span>
+          <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight drop-shadow">Free Delivery Above ₹499</h2>
+          <p class="text-xs sm:text-sm text-white/90">Choose 1-hour slots all day exclusively in P.N. Patti (636402).</p>
+          <div class="pt-1">
+            <button onclick="openMyOrdersModal()"
+              class="bg-white text-brand-red hover:bg-red-50 text-xs font-bold px-5 py-2.5 rounded-xl shadow-md hover:scale-105 active:scale-95 transition">
+              Track My Orders <i class="fa-solid fa-box ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left / Right Arrows -->
+      <button type="button" onclick="prevSlide()" aria-label="Previous slide"
+        class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/40 hover:bg-black/75 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+        <i class="fa-solid fa-chevron-left text-xs"></i>
+      </button>
+      <button type="button" onclick="nextSlide()" aria-label="Next slide"
+        class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/40 hover:bg-black/75 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+        <i class="fa-solid fa-chevron-right text-xs"></i>
+      </button>
+
+      <!-- Bottom Dots -->
+      <div id="heroDots" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center space-x-2"></div>
+
+      <!-- Animated Progress Bar -->
+      <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/20 z-10">
+        <div id="heroProgress" class="progress-fill h-full bg-brand-red"></div>
+      </div>
+    </section>
+
+    <!-- TRUST HIGHLIGHTS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center space-x-3 shadow-xs hover:shadow-sm transition">
+        <div class="w-10 h-10 rounded-xl bg-red-50 text-brand-red flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <p class="text-xs font-black text-slate-900">100% Hygienic</p>
+          <p class="text-[10px] text-slate-500">Freshly cleaned & packed</p>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center space-x-3 shadow-xs hover:shadow-sm transition">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div>
+          <p class="text-xs font-black text-slate-900">Express Delivery</p>
+          <p class="text-[10px] text-slate-500">45–60 min in P.N. Patti</p>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center space-x-3 shadow-xs hover:shadow-sm transition">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </div>
+        <div>
+          <p class="text-xs font-black text-slate-900">Accurate Weight</p>
+          <p class="text-[10px] text-slate-500">Net weight guaranteed</p>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center space-x-3 shadow-xs hover:shadow-sm transition">
+        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-snowflake"></i>
+        </div>
+        <div>
+          <p class="text-xs font-black text-slate-900">Never Frozen</p>
+          <p class="text-[10px] text-slate-500">Cut only after you order</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORY CARDS (FULL-SIZE IMAGE WITH TEXT OVERLAY) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-black text-slate-900">Shop by Category</h3>
+        <span class="text-[11px] font-semibold text-slate-500">Tap to filter</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <!-- All Items -->
+        <button type="button" onclick="selectCategory('all', this)"
+          class="cat-btn active-cat group relative h-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-brand-red ring-2 ring-brand-red/30 shadow-md transition">
+          <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80"
+            alt="All Items" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <span class="absolute bottom-3 left-3 right-3 text-left text-sm font-black text-white drop-shadow">All Items</span>
+        </button>
+
+        <!-- Chicken -->
+        <button type="button" onclick="selectCategory('chicken', this)"
+          class="cat-btn group relative h-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-transparent hover:border-brand-red/60 shadow-sm transition">
+          <img src="https://lumenfabriccare.atlasgeotech.com/1798379086345.png?auto=format&fit=crop&w=500&q=80"
+            alt="Chicken" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <span class="absolute bottom-3 left-3 right-3 text-left text-sm font-black text-white drop-shadow">Chicken</span>
+        </button>
+
+        <!-- Mutton -->
+        <button type="button" onclick="selectCategory('mutton', this)"
+          class="cat-btn group relative h-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-transparent hover:border-brand-red/60 shadow-sm transition">
+          <img src="https://lumenfabriccare.atlasgeotech.com/1798379069919.png?auto=format&fit=crop&w=600&q=90"
+            alt="Mutton" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <span class="absolute bottom-3 left-3 right-3 text-left text-sm font-black text-white drop-shadow">Mutton</span>
+        </button>
+
+        <!-- Fish -->
+        <button type="button" onclick="selectCategory('fish', this)"
+          class="cat-btn group relative h-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-transparent hover:border-brand-red/60 shadow-sm transition">
+          <img src="https://lumenfabriccare.atlasgeotech.com/1798367728379.png?auto=format&fit=crop&w=600&q=90"
+            alt="Fish" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <span class="absolute bottom-3 left-3 right-3 text-left text-sm font-black text-white drop-shadow">Fish</span>
+        </button>
+
+        <!-- Eggs -->
+        <button type="button" onclick="selectCategory('eggs', this)"
+          class="cat-btn group relative h-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-transparent hover:border-brand-red/60 shadow-sm transition col-span-2 sm:col-span-1">
+          <img src="https://lumenfabriccare.atlasgeotech.com/1798379102603.png?auto=format&fit=crop&w=500&q=80"
+            alt="Eggs" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <span class="absolute bottom-3 left-3 right-3 text-left text-sm font-black text-white drop-shadow">Eggs</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section id="productsSection">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base sm:text-lg font-black text-slate-900">Fresh Cuts Today</h3>
+        <span id="productCountLabel" class="text-xs text-slate-500 font-semibold">Loading...</span>
+      </div>
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div class="col-span-full text-center py-12 text-xs text-slate-400">
+          Loading fresh cuts from Mettur MeatBox...
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER REVIEWS SECTION -->
+    <section id="reviewsSection" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-lg sm:text-xl font-black text-slate-900">Customer Reviews</h3>
+          <p class="text-xs text-slate-500 mt-0.5">What families in P.N. Patti & Mettur say about Mettur MeatBox</p>
+        </div>
+        <div class="flex items-center space-x-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2 shrink-0">
+          <span id="avgRatingValue" class="text-2xl font-black text-amber-600">5.0</span>
+          <div>
+            <div class="text-amber-500 text-xs">
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+            </div>
+            <p id="totalReviewsCount" class="text-[10px] font-bold text-slate-500">3 reviews</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews Grid -->
+      <div id="reviewsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <!-- Write a Review Form -->
+      <form id="reviewForm" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h4 class="text-xs font-black text-slate-800 uppercase tracking-wide">Write a Review</h4>
+          <div class="flex items-center space-x-1" id="starPicker">
+            <button type="button" onclick="setReviewRating(1)" class="star-btn text-amber-400 text-base hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+            <button type="button" onclick="setReviewRating(2)" class="star-btn text-amber-400 text-base hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+            <button type="button" onclick="setReviewRating(3)" class="star-btn text-amber-400 text-base hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+            <button type="button" onclick="setReviewRating(4)" class="star-btn text-amber-400 text-base hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+            <button type="button" onclick="setReviewRating(5)" class="star-btn text-amber-400 text-base hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="reviewName" type="text" required placeholder="Your Name"
+            class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-brand-red transition" />
+          <input id="reviewComment" type="text" required placeholder="Share your experience with freshness & delivery..."
+            class="sm:col-span-2 border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-brand-red transition" />
+        </div>
+        <div class="flex items-center justify-between">
+          <p id="reviewMsg" class="text-[11px] font-bold text-emerald-600 hidden">Thank you! Your review has been posted.</p>
+          <button type="submit" class="ml-auto bg-brand-red hover:bg-brand-dark text-white text-xs font-bold px-5 py-2 rounded-xl active:scale-95 transition">
+            Submit Review
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- HELPLINE & CONTACT BANNER -->
+    <section id="helplineSection" class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md">
+      <div class="space-y-1">
+        <span class="inline-block text-[10px] font-black uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">
+          Need Help? • 5:00 AM – 10:00 PM
+        </span>
+        <h3 class="text-lg sm:text-xl font-black">Mettur MeatBox Customer Helpline</h3>
+        <p class="text-xs text-slate-300">Questions about your order, bulk orders, or custom cuts? Reach us directly.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+        <a href="tel:9486189176"
+          class="flex items-center justify-center space-x-2 bg-brand-red hover:bg-brand-dark text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:scale-105 active:scale-95 transition">
+          <i class="fa-solid fa-phone"></i>
+          <span>+91 94861 89176</span>
+        </a>
+        <a href="mailto:shanmugamece66@gmail.com"
+          class="flex items-center justify-center space-x-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-envelope"></i>
+          <span>shanmugamece66@gmail.com</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <span>© 2026 <b>Mettur MeatBox</b> — P.N. Patti, Mettur (636402), Salem District</span>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="tel:9486189176" class="hover:text-brand-red font-semibold transition">
+          <i class="fa-solid fa-phone mr-1"></i>+91 94861 89176
+        </a>
+        <a href="mailto:shanmugamece66@gmail.com" class="hover:text-brand-red font-semibold transition">
+          <i class="fa-solid fa-envelope mr-1"></i>shanmugamece66@gmail.com
+        </a>
+        <a href="./admin.html" class="text-slate-400 hover:text-brand-red font-semibold transition">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CART DRAWER -->
+  <div id="cartDrawer" class="hidden fixed inset-0 z-40">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-[1px]" onclick="closeCartDrawer()"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-black">Your Cart</h3>
+        <button onclick="closeCartDrawer()" class="text-slate-400 hover:text-slate-700 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="cartItemsList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+      <div class="border-t border-slate-200 p-4 space-y-3 bg-slate-50">
+        <div class="flex space-x-2">
+          <input id="couponInput" type="text" placeholder="Coupon (try 20FLAT)"
+            class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold uppercase outline-none focus:border-brand-red" />
+          <button onclick="applyCoupon()"
+            class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition">Apply</button>
+        </div>
+
+        <div class="text-xs space-y-1.5 text-slate-600">
+          <div class="flex justify-between"><span>Subtotal</span><span id="billSubtotal" class="font-bold text-slate-900">₹0</span></div>
+          <div class="flex justify-between"><span>Delivery Fee</span><span id="billDelivery" class="font-bold text-slate-900">₹39</span></div>
+          <div class="flex justify-between"><span>Handling Fee</span><span class="font-bold text-slate-900">₹7</span></div>
+          <div id="billDiscountRow" class="hidden flex justify-between text-emerald-600"><span>Coupon Discount</span><span id="billDiscount" class="font-bold">-₹0</span></div>
+          <div class="flex justify-between text-sm font-black text-slate-900 pt-2 border-t border-slate-200">
+            <span>Total</span><span id="billTotal">₹0</span>
+          </div>
+        </div>
+
+        <button onclick="proceedToCheckout()"
+          class="w-full bg-brand-red hover:bg-brand-dark text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition shadow-sm">
+          Proceed to Checkout
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px]" onclick="closeCheckoutModal()"></div>
+    <div class="modal-panel relative w-full max-w-lg bg-white rounded-3xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">Delivery Address & Slot</h3>
+        <button onclick="closeCheckoutModal()" class="text-slate-400 hover:text-slate-700">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="checkoutForm" class="space-y-3">
+        <!-- GPS Button Bar -->
+        <div class="bg-brand-soft border border-red-100 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-slate-800">Pin Exact Delivery Location</p>
+            <p id="gpsStatus" class="text-[11px] text-slate-500">Search address, tap Use GPS, or drag the map pin</p>
+          </div>
+          <button type="button" onclick="captureLiveLocation()"
+            class="bg-brand-red hover:bg-brand-dark text-white text-[11px] font-bold px-3 py-2 rounded-xl shrink-0 transition">
+            <i class="fa-solid fa-crosshairs mr-1"></i> Use GPS
+          </button>
+        </div>
+
+        <!-- Google Places Auto-Search -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="mapSearchInput" type="text" placeholder="Search street, landmark, area in P.N. Patti..."
+            class="w-full border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-xs outline-none focus:border-brand-red bg-white" />
+        </div>
+
+        <!-- Interactive Draggable Map -->
+        <div class="space-y-1.5">
+          <div id="checkoutMap" class="w-full h-56 rounded-2xl border border-slate-300 z-0 overflow-hidden bg-slate-100"></div>
+          <div class="flex items-center justify-between text-[10px] text-slate-500">
+            <span>Drag the red pin or tap directly on your gate / house</span>
+            <div class="space-x-2 font-bold">
+              <button type="button" onclick="switchMapLayer('hybrid')" class="text-brand-red hover:underline">Satellite</button>
+              <button type="button" onclick="switchMapLayer('street')" class="text-slate-600 hover:underline">Street</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">House / Street / Area *</label>
+          <input id="addrHouse" required placeholder="e.g. 12, Kaveri Nagar, P.N. Patti"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-red" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Floor / Flat</label>
+            <input id="addrFloor" placeholder="Ground Floor"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-red" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Landmark</label>
+            <input id="addrLandmark" placeholder="Near Bus Stop"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-red" />
+          </div>
+        </div>
+
+        <!-- SERVICE AREA CHECK: P.N. PATTI (636402) ONLY -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Area *</label>
+            <input id="addrArea" type="text" value="P.N. Patti, Mettur" required
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-red" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Pincode * (636402 only)</label>
+            <input id="addrPincode" type="text" maxlength="6" required placeholder="636402"
+              oninput="validateServicePincode()"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold outline-none focus:border-brand-red" />
+          </div>
+        </div>
+        <div id="pincodeAlert" class="hidden rounded-xl px-3 py-2 text-[11px] font-bold"></div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Receiver Mobile *</label>
+          <input id="addrPhone" type="tel" maxlength="10" required placeholder="10-digit phone"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-red" />
+          <p class="text-[10px] text-slate-400 mt-1">Used by our delivery team for arrival updates.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Delivery Slot (5 AM – 10 PM)</label>
+            <select id="addrSlot" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Payment Mode</label>
+            <select id="addrPayment" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none bg-white">
+              <option value="COD">Cash on Delivery</option>
+              <option value="UPI_ON_DELIVERY">UPI on Delivery</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="checkoutError" class="hidden text-xs font-bold text-brand-red"></p>
+
+        <button type="submit" id="placeOrderBtn"
+          class="w-full bg-brand-red hover:bg-brand-dark text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition shadow-sm">
+          Place Order
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ORDER SUCCESS MODAL -->
+  <div id="orderSuccessModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px]" onclick="closeSuccessModal()"></div>
+    <div class="modal-panel relative w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 text-center space-y-4">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <div>
+        <h3 class="text-lg font-black text-slate-900">Order Confirmed!</h3>
+        <p class="text-xs text-slate-500 mt-1">Your order has been saved and sent to our kitchen.</p>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1">
+        <p class="text-[11px] text-slate-500">Order Number</p>
+        <p id="successOrderNumber" class="text-lg font-black text-brand-red tracking-wide">#KC-0000</p>
+        <p id="successOrderTotal" class="text-xs font-bold text-slate-700"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeSuccessModal(); openMyOrdersModal();"
+          class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl transition">
+          View My Orders
+        </button>
+        <button onclick="closeSuccessModal()"
+          class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2.5 rounded-xl transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL (GOOGLE SIGN-IN + MOBILE/PASSWORD) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px]" onclick="closeAuthModal()"></div>
+    <div class="modal-panel relative w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black" id="authModalTitle">Login to Mettur MeatBox</h3>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="authLoggedInBox" class="hidden space-y-3 text-center">
+        <p class="text-xs text-slate-600">Signed in as <b id="authSignedInName"></b></p>
+        <button onclick="closeAuthModal(); openMyOrdersModal();"
+          class="w-full bg-brand-red hover:bg-brand-dark text-white font-bold py-2.5 rounded-xl text-xs transition">
+          <i class="fa-solid fa-box mr-1"></i> View My Orders
+        </button>
+        <button onclick="logoutCustomer()"
+          class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs transition">
+          Logout
+        </button>
+      </div>
+
+      <div id="authFormContainer" class="space-y-3">
+        <button type="button" onclick="handleGoogleSignIn()"
+          class="w-full flex items-center justify-center space-x-2.5 border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs py-2.5 rounded-xl transition">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google" />
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="flex items-center space-x-2 text-[10px] text-slate-400 font-bold">
+          <div class="flex-1 h-px bg-slate-200"></div>
+          <span>OR</span>
+          <div class="flex-1 h-px bg-slate-200"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="tabLoginBtn" onclick="setAuthMode('login')"
+            class="bg-white shadow-xs text-brand-red font-bold text-xs py-2 rounded-lg transition">
+            Login
+          </button>
+          <button type="button" id="tabSignupBtn" onclick="setAuthMode('signup')"
+            class="text-slate-600 font-bold text-xs py-2 rounded-lg transition">
+            New Account
+          </button>
+        </div>
+
+        <form id="authForm" class="space-y-3">
+          <div id="authNameWrap" class="hidden">
+            <input id="authName" type="text" placeholder="Your Full Name"
+              class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-brand-red" />
+          </div>
+          <input id="authPhone" type="tel" maxlength="10" required placeholder="10-digit Mobile Number"
+            class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-xs font-semibold outline-none focus:border-brand-red" />
+          <input id="authPassword" type="password" required minlength="6" placeholder="Password (min 6 chars)"
+            class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-xs font-semibold outline-none focus:border-brand-red" />
+          <button type="submit" id="authSubmitBtn"
+            class="w-full bg-brand-red hover:bg-brand-dark text-white font-bold py-2.5 rounded-xl text-xs transition">
+            Login
+          </button>
+        </form>
+      </div>
+
+      <p id="authError" class="hidden text-xs font-bold text-brand-red text-center"></p>
+    </div>
+  </div>
+
+  <!-- MY ORDERS MODAL (WITH BUILT-IN LIVE ORDER TRACKER + 1-HOUR CANCEL) -->
+  <div id="myOrdersModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px]" onclick="closeMyOrdersModal()"></div>
+    <div class="modal-panel relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-6 max-h-[90vh] flex flex-col space-y-4">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-slate-900">My Orders & Live Tracker</h3>
+          <p class="text-[11px] text-slate-500">Track every order live or cancel within 1 hour of placing</p>
+        </div>
+        <button onclick="closeMyOrdersModal()" class="text-slate-400 hover:text-slate-700 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="flex items-center space-x-2 shrink-0 overflow-x-auto pb-1">
+        <button onclick="filterMyOrders('all', this)" class="mo-tab bg-brand-red text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shrink-0">All</button>
+        <button onclick="filterMyOrders('active', this)" class="mo-tab bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-1.5 rounded-xl shrink-0">Active</button>
+        <button onclick="filterMyOrders('delivered', this)" class="mo-tab bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-1.5 rounded-xl shrink-0">Delivered</button>
+        <button onclick="filterMyOrders('cancelled', this)" class="mo-tab bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-1.5 rounded-xl shrink-0">Cancelled</button>
+      </div>
+
+      <!-- Orders List -->
+      <div id="myOrdersList" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
+    </div>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    let allProducts = [];
+    let cart = JSON.parse(localStorage.getItem('kc_cart') || '[]');
+    let currentUser = null;
+    let activeCategory = 'all';
+    let activeSearch = '';
+    let appliedCoupon = '';
+    let capturedCoords = { lat: null, lng: null };
+    let searchTimer = null;
+    let authMode = 'login';
+
+    const ALLOWED_PINCODE = '636402';
+
+    // Mutton daily cutoff: available until 4:00 PM (16:00)
+    const MUTTON_CUTOFF_HOUR = 16;
+
+    function isMuttonCutoffPassed() {
+      return new Date().getHours() >= MUTTON_CUTOFF_HOUR;
+    }
+
+    function isMuttonProduct(p) {
+      const cat = (p?.category || '').toLowerCase();
+      const name = (p?.name || '').toLowerCase();
+      return cat === 'mutton' || name.includes('mutton') || name.includes('goat');
+    }
+
+    // Check if product is marked Sold Out in Admin Panel / database
+    function isProductSoldOutInAdmin(p) {
+      return (
+        p.inStock === false ||
+        p.isAvailable === false ||
+        p.stock === 0 ||
+        String(p.stockStatus || '').toUpperCase() === 'SOLD_OUT' ||
+        String(p.status || '').toUpperCase() === 'SOLD_OUT'
+      );
+    }
+
+    function cartHasMutton() {
+      return cart.some((item) => {
+        const prod = allProducts.find((p) => p.id === item.productId);
+        return prod ? isMuttonProduct(prod) : (item.name || '').toLowerCase().includes('mutton');
+      });
+    }
+
+    let myOrdersData = [];
+    let myOrdersFilter = 'all';
+
+    let mapInstance = null;
+    let mapMarker = null;
+    let currentTileLayer = null;
+    let autocompleteInstance = null;
+
+    const GOOGLE_TILES = {
+      hybrid: 'https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+      street: 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}'
+    };
+
+    const STATUS_STEPS = [
+      { key: 'PLACED', label: 'Placed' },
+      { key: 'CONFIRMED', label: 'Confirmed' },
+      { key: 'CUTTING_AND_CLEANING', label: 'Cutting' },
+      { key: 'PACKED', label: 'Packed' },
+      { key: 'OUT_FOR_DELIVERY', label: 'Shipped' },
+      { key: 'DELIVERED', label: 'Delivered' }
+    ];
+
+    const ORDER_STATUS_BADGE = {
+      PLACED: 'bg-blue-100 text-blue-700',
+      CONFIRMED: 'bg-indigo-100 text-indigo-700',
+      CUTTING_AND_CLEANING: 'bg-amber-100 text-amber-800',
+      PACKED: 'bg-purple-100 text-purple-700',
+      OUT_FOR_DELIVERY: 'bg-orange-100 text-orange-700',
+      DELIVERED: 'bg-emerald-100 text-emerald-700',
+      CANCELLED: 'bg-red-100 text-brand-red'
+    };
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await checkSession();
+      await fetchProducts();
+      updateCartUI();
+      renderReviews();
+      populateDeliverySlots();
+    });
+
+    // ---------------- HERO SLIDESHOW ----------------
+    const heroSlides = document.querySelectorAll('#heroSlider .hero-slide');
+    const heroDotsWrap = document.getElementById('heroDots');
+    const heroProgress = document.getElementById('heroProgress');
+    let currentSlideIdx = 0;
+    let slideTimer = null;
+    const SLIDE_DURATION = 5000;
+
+    function buildHeroDots() {
+      if (!heroDotsWrap) return;
+      heroDotsWrap.innerHTML = Array.from(heroSlides, (_, i) =>
+        `<button type="button" onclick="goToSlide(${i})" aria-label="Slide ${i + 1}"
+          class="hero-dot h-2 rounded-full transition-all duration-300 ${i === 0 ? 'w-6 bg-white' : 'w-2 bg-white/50'}"></button>`
+      ).join('');
+    }
+
+    function showSlide(index) {
+      if (!heroSlides.length) return;
+      currentSlideIdx = (index + heroSlides.length) % heroSlides.length;
+
+      heroSlides.forEach((slide, i) => {
+        const isActive = i === currentSlideIdx;
+        slide.classList.toggle('active', isActive);
+
+        const vid = slide.querySelector('video');
+        if (vid) {
+          if (isActive) {
+            vid.currentTime = 0;
+            vid.play().catch(() => {});
+          } else {
+            vid.pause();
+          }
+        }
+      });
+
+      document.querySelectorAll('#heroDots .hero-dot').forEach((dot, i) => {
+        dot.className = `hero-dot h-2 rounded-full transition-all duration-300 ${i === currentSlideIdx ? 'w-6 bg-white' : 'w-2 bg-white/50'}`;
+      });
+
+      if (heroProgress) {
+        heroProgress.classList.remove('running');
+        void heroProgress.offsetWidth;
+        heroProgress.classList.add('running');
+      }
+
+      clearTimeout(slideTimer);
+      slideTimer = setTimeout(() => showSlide(currentSlideIdx + 1), SLIDE_DURATION);
+    }
+
+    function goToSlide(i) { showSlide(i); }
+    function nextSlide() { showSlide(currentSlideIdx + 1); }
+    function prevSlide() { showSlide(currentSlideIdx - 1); }
+
+    const sliderEl = document.getElementById('heroSlider');
+    if (sliderEl && heroSlides.length) {
+      let touchStartX = 0;
+      sliderEl.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      sliderEl.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (diff > 50) prevSlide();
+        else if (diff < -50) nextSlide();
+      }, { passive: true });
+
+      buildHeroDots();
+      showSlide(0);
+    }
+
+    // ---------------- AUTH SESSION ----------------
+    async function checkSession() {
+      if (!getToken()) return;
+      try {
+        const data = await apiFetch('/auth/me');
+        currentUser = data.user;
+        updateAuthUI();
+      } catch {
+        clearToken();
+        currentUser = null;
+      }
+    }
+
+    function updateAuthUI() {
+      document.getElementById('userNavLabel').innerText = currentUser ? currentUser.name : 'Login / Signup';
+    }
+
+    // ---------------- PRODUCTS & CATEGORY CARDS ----------------
+    async function fetchProducts() {
+      try {
+        const params = new URLSearchParams();
+        if (activeCategory && activeCategory !== 'all') params.append('category', activeCategory);
+        if (activeSearch) params.append('search', activeSearch);
+        params.append('includeOutOfStock', 'true'); // optional safeguard if backend supports it
+        const query = params.toString() ? `?${params.toString()}` : '';
+        const { products } = await apiFetch(`/products${query}`);
+        allProducts = products;
+        document.getElementById('productCountLabel').innerText = `${products.length} items`;
+        renderProducts(products);
+      } catch (err) {
+        document.getElementById('productsGrid').innerHTML =
+          `<div class="col-span-full text-center py-8 text-xs text-brand-red font-bold">Failed to load products: ${err.message}</div>`;
+      }
+    }
+
+    function selectCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach((b) => {
+        b.classList.remove('active-cat', 'border-brand-red', 'ring-2', 'ring-brand-red/30', 'shadow-md');
+        b.classList.add('border-transparent', 'shadow-sm');
+      });
+      if (btn) {
+        btn.classList.remove('border-transparent', 'shadow-sm');
+        btn.classList.add('active-cat', 'border-brand-red', 'ring-2', 'ring-brand-red/30', 'shadow-md');
+      }
+      fetchProducts();
+    }
+
+    function handleSearch(val) {
+      activeSearch = val.trim();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(fetchProducts, 250);
+    }
+
+    function renderProducts(products) {
+      const grid = document.getElementById('productsGrid');
+      if (!products.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">No products found.</div>`;
+        return;
+      }
+
+      const muttonSoldOut = isMuttonCutoffPassed();
+
+      grid.innerHTML = products.map((p, idx) => {
+        const inCart = cart.find((i) => i.productId === p.id);
+        const qty = inCart ? inCart.quantity : 0;
+        const adminSoldOut = isProductSoldOutInAdmin(p);
+        const muttonTimeOut = muttonSoldOut && isMuttonProduct(p);
+        const isSoldOut = adminSoldOut || muttonTimeOut;
+        const soldOutLabel = adminSoldOut ? 'Sold Out' : 'Sold Out • Next Day 5 AM';
+        const delay = Math.min(idx * 40, 400);
+
+        return `
+          <div style="animation-delay: ${delay}ms"
+            class="card-enter product-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col ${isSoldOut ? 'opacity-80' : ''}">
+            <div class="relative overflow-hidden">
+              <img src="${p.imageUrl || 'https://via.placeholder.com/400x260'}" alt="${p.name}"
+                class="w-full h-40 object-cover bg-slate-100 transition duration-500 ${isSoldOut ? 'grayscale-[45%]' : 'hover:scale-105'}" />
+              ${isSoldOut
+                ? `<span class="absolute top-2.5 right-2.5 bg-slate-900/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">
+                    ${soldOutLabel}
+                  </span>`
+                : (isMuttonProduct(p)
+                    ? `<span class="absolute top-2.5 right-2.5 bg-emerald-600/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">
+                        Till 4 PM Today
+                      </span>`
+                    : '')
+              }
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="font-bold text-sm text-slate-900 leading-snug">${p.name}</h4>
+                  ${p.isBestseller ? `<span class="text-[9px] font-black bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full shrink-0">TOP</span>` : ''}
+                </div>
+                ${p.tamilName ? `<p class="text-[11px] text-slate-500 mt-0.5">${p.tamilName}</p>` : ''}
+                <p class="text-[11px] text-slate-400 mt-1">${p.weight}${p.servings ? ' • ' + p.servings : ''}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <div>
+                  <span class="font-black text-base text-slate-900">₹${p.price}</span>
+                  ${p.originalPrice ? `<span class="text-xs text-slate-400 line-through ml-1">₹${p.originalPrice}</span>` : ''}
+                </div>
+                ${isSoldOut
+                  ? `<button disabled class="bg-slate-200 text-slate-500 text-[11px] font-bold px-3 py-1.5 rounded-xl cursor-not-allowed">Sold Out</button>`
+                  : qty === 0
+                    ? `<button onclick="addToCart('${p.id}')" class="bg-brand-red hover:bg-brand-dark text-white text-xs font-bold px-3.5 py-1.5 rounded-xl active:scale-95 transition">ADD +</button>`
+                    : `<div class="flex items-center space-x-2 bg-slate-100 rounded-xl px-2 py-1">
+                         <button onclick="changeQty('${p.id}', -1)" class="font-black text-brand-red px-1">-</button>
+                         <span class="text-xs font-bold">${qty}</span>
+                         <button onclick="changeQty('${p.id}', 1)" class="font-black text-brand-red px-1">+</button>
+                       </div>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------- CART ----------------
+    function animateCartBadge() {
+      const badge = document.getElementById('cartCount');
+      if (!badge) return;
+      badge.classList.remove('badge-pop');
+      void badge.offsetWidth;
+      badge.classList.add('badge-pop');
+    }
+
+    function addToCart(productId) {
+      const prod = allProducts.find((p) => p.id === productId);
+      if (!prod) return;
+      if (isProductSoldOutInAdmin(prod)) {
+        alert(`${prod.name} (${prod.weight}) is currently Sold Out.`);
+        return;
+      }
+      if (isMuttonProduct(prod) && isMuttonCutoffPassed()) {
+        alert('Mutton is sold out for today (available daily until 4:00 PM). Orders reopen tomorrow at 5:00 AM.');
+        return;
+      }
+      const existing = cart.find((i) => i.productId === productId);
+      if (existing) existing.quantity += 1;
+      else cart.push({ productId: prod.id, name: prod.name, weight: prod.weight, price: prod.price, quantity: 1 });
+      saveCart();
+      animateCartBadge();
+    }
+
+    function changeQty(productId, delta) {
+      const item = cart.find((i) => i.productId === productId);
+      if (!item) return;
+      item.quantity += delta;
+      if (item.quantity <= 0) cart = cart.filter((i) => i.productId !== productId);
+      saveCart();
+      animateCartBadge();
+    }
+
+    function saveCart() {
+      localStorage.setItem('kc_cart', JSON.stringify(cart));
+      renderProducts(allProducts);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalCount = cart.reduce((s, i) => s + i.quantity, 0);
+      const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+      const delivery = subtotal >= 499 || subtotal === 0 ? 0 : 39;
+      const handling = subtotal > 0 ? 7 : 0;
+      const discount = appliedCoupon === '20FLAT' && subtotal >= 249 ? 50 : 0;
+      const total = Math.max(0, subtotal + delivery + handling - discount);
+
+      document.getElementById('cartCount').innerText = totalCount;
+      document.getElementById('cartSubtotal').innerText = `₹${subtotal}`;
+      document.getElementById('billSubtotal').innerText = `₹${subtotal}`;
+      document.getElementById('billDelivery').innerText = delivery === 0 ? 'FREE' : `₹${delivery}`;
+      document.getElementById('billTotal').innerText = `₹${total}`;
+
+      const discRow = document.getElementById('billDiscountRow');
+      if (discount > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('billDiscount').innerText = `-₹${discount}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+
+      const list = document.getElementById('cartItemsList');
+      if (!cart.length) {
+        list.innerHTML = `<div class="text-center text-xs text-slate-400 py-12">Your cart is empty.</div>`;
+        return;
+      }
+
+      list.innerHTML = cart.map((i) => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h4 class="font-bold text-xs truncate">${i.name}</h4>
+            <p class="text-[11px] text-slate-500">${i.weight} • ₹${i.price}</p>
+          </div>
+          <div class="flex items-center space-x-2 bg-slate-100 rounded-xl px-2 py-1 shrink-0">
+            <button onclick="changeQty('${i.productId}', -1)" class="font-black text-brand-red px-1">-</button>
+            <span class="text-xs font-bold">${i.quantity}</span>
+            <button onclick="changeQty('${i.productId}', 1)" class="font-black text-brand-red px-1">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function applyCoupon() {
+      appliedCoupon = document.getElementById('couponInput').value.trim().toUpperCase();
+      updateCartUI();
+    }
+
+    function openCartDrawer() { document.getElementById('cartDrawer').classList.remove('hidden'); }
+    function closeCartDrawer() { document.getElementById('cartDrawer').classList.add('hidden'); }
+
+    // ---------------- DYNAMIC DELIVERY SLOTS (MIN 30-MIN BUFFER + 4 PM MUTTON CAP) ----------------
+    function formatHour(hour24) {
+      const period = hour24 >= 12 ? 'PM' : 'AM';
+      const h = hour24 % 12 === 0 ? 12 : hour24 % 12;
+      return `${h}:00 ${period}`;
+    }
+
+    function populateDeliverySlots() {
+      const select = document.getElementById('addrSlot');
+      if (!select) return;
+
+      const now = new Date();
+      const minOrderMinutes = now.getHours() * 60 + now.getMinutes() + 30;
+      const hasMutton = cartHasMutton();
+      const OPEN_HOUR = 5;
+      const CLOSE_HOUR = hasMutton ? MUTTON_CUTOFF_HOUR : 22;
+
+      let html = '';
+
+      if (minOrderMinutes <= CLOSE_HOUR * 60) {
+        html += `<optgroup label="Express">
+          <option value="Express (Within 45–60 Mins)">Express (Within 45–60 Mins)</option>
+        </optgroup>`;
+      }
+
+      const todayOptions = [];
+      for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
+        if (h * 60 >= minOrderMinutes) {
+          const label = `Today ${formatHour(h)} - ${formatHour(h + 1)}`;
+          todayOptions.push(`<option value="${label}">${label}</option>`);
+        }
+      }
+
+      if (todayOptions.length) {
+        html += `<optgroup label="Today (Remaining Slots)">${todayOptions.join('')}</optgroup>`;
+      }
+
+      const tomorrowOptions = [];
+      for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
+        const label = `Tomorrow ${formatHour(h)} - ${formatHour(h + 1)}`;
+        tomorrowOptions.push(`<option value="${label}">${label}</option>`);
+      }
+      const tomorrowLabel = hasMutton
+        ? 'Tomorrow (Mutton: 5:00 AM – 4:00 PM)'
+        : 'Tomorrow (5:00 AM – 10:00 PM)';
+      html += `<optgroup label="${tomorrowLabel}">${tomorrowOptions.join('')}</optgroup>`;
+
+      select.innerHTML = html;
+    }
+
+    // ---------------- CHECKOUT ----------------
+    function proceedToCheckout() {
+      if (!cart.length) return;
+      closeCartDrawer();
+      if (!currentUser) return openAuthModal();
+      const phone = currentUser.phone && !currentUser.phone.startsWith('G-') ? currentUser.phone : '';
+      document.getElementById('addrPhone').value = phone;
+      populateDeliverySlots();
+      document.getElementById('checkoutModal').classList.remove('hidden');
+      initCheckoutMap(capturedCoords.lat || 11.7863, capturedCoords.lng || 77.8008);
+      validateServicePincode();
+    }
+
+    function closeCheckoutModal() { document.getElementById('checkoutModal').classList.add('hidden'); }
+    function closeSuccessModal() { document.getElementById('orderSuccessModal').classList.add('hidden'); }
+
+    function validateServicePincode() {
+      const pin = (document.getElementById('addrPincode')?.value || '').trim();
+      const alertEl = document.getElementById('pincodeAlert');
+      const btn = document.getElementById('placeOrderBtn');
+      if (!alertEl || !btn) return true;
+
+      if (pin.length === 0) {
+        alertEl.classList.add('hidden');
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        return false;
+      }
+
+      if (pin === ALLOWED_PINCODE) {
+        alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        alertEl.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Delivery available in P.N. Patti (636402)!';
+        alertEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        return true;
+      }
+
+      if (pin.length === 6) {
+        alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+        alertEl.innerHTML = `<i class="fa-solid fa-clock mr-1"></i>Coming Soon! Currently we only deliver to <b>P.N. Patti (636402)</b>. Delivery to <b>${pin}</b> is not available yet.`;
+        alertEl.classList.remove('hidden');
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        return false;
+      }
+
+      alertEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.classList.add('opacity-50', 'cursor-not-allowed');
+      return false;
+    }
+
+    // ---------------- LEAFLET + GOOGLE TILES + AUTOCOMPLETE ----------------
+    function initCheckoutMap(lat = 11.7863, lng = 77.8008) {
+      if (!mapInstance) {
+        mapInstance = L.map('checkoutMap', { zoomControl: true }).setView([lat, lng], 16);
+
+        currentTileLayer = L.tileLayer(GOOGLE_TILES.hybrid, {
+          maxZoom: 20,
+          subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+          attribution: '© Google'
+        }).addTo(mapInstance);
+
+        mapMarker = L.marker([lat, lng], { draggable: true }).addTo(mapInstance);
+
+        mapMarker.on('dragend', () => {
+          const pos = mapMarker.getLatLng();
+          capturedCoords = { lat: pos.lat, lng: pos.lng };
+          document.getElementById('gpsStatus').innerText =
+            `Pinned: ${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`;
+        });
+
+        mapInstance.on('click', (e) => {
+          mapMarker.setLatLng(e.latlng);
+          capturedCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
+          document.getElementById('gpsStatus').innerText =
+            `Pinned: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+        });
+      } else {
+        mapInstance.setView([lat, lng], 17);
+        mapMarker.setLatLng([lat, lng]);
+      }
+
+      setTimeout(() => mapInstance.invalidateSize(), 250);
+      initPlacesAutocomplete();
+    }
+
+    function switchMapLayer(type) {
+      if (!mapInstance) return;
+      if (currentTileLayer) mapInstance.removeLayer(currentTileLayer);
+      currentTileLayer = L.tileLayer(GOOGLE_TILES[type], {
+        maxZoom: 20,
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+        attribution: '© Google'
+      }).addTo(mapInstance);
+    }
+
+    function initPlacesAutocomplete() {
+      const input = document.getElementById('mapSearchInput');
+      if (!input || autocompleteInstance || !window.google?.maps?.places) return;
+
+      autocompleteInstance = new google.maps.places.Autocomplete(input, {
+        componentRestrictions: { country: 'in' },
+        fields: ['geometry', 'formatted_address', 'name']
+      });
+
+      autocompleteInstance.addListener('place_changed', () => {
+        const place = autocompleteInstance.getPlace();
+        if (!place.geometry || !place.geometry.location) return;
+
+        const lat = place.geometry.location.lat();
+        const lng = place.geometry.location.lng();
+
+        capturedCoords = { lat, lng };
+        document.getElementById('gpsStatus').innerText =
+          `Pinned: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+
+        const addrInput = document.getElementById('addrHouse');
+        if (addrInput && !addrInput.value.trim()) {
+          addrInput.value = place.formatted_address || place.name || '';
+        }
+
+        initCheckoutMap(lat, lng);
+      });
+    }
+
+    function captureLiveLocation() {
+      const el = document.getElementById('gpsStatus');
+      if (!navigator.geolocation) {
+        el.innerText = 'Geolocation not supported. Search or drag the pin manually.';
+        initCheckoutMap();
+        return;
+      }
+      el.innerText = 'Fetching high-accuracy GPS location...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          capturedCoords = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+          };
+          el.innerText = `Pinned: ${capturedCoords.lat.toFixed(6)}, ${capturedCoords.lng.toFixed(6)}`;
+          initCheckoutMap(capturedCoords.lat, capturedCoords.lng);
+        },
+        (err) => {
+          el.innerText = `GPS error (${err.message}). Search or drag the pin manually.`;
+          initCheckoutMap();
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    }
+
+    // ---------------- PLACE ORDER ----------------
+    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('checkoutError');
+      errEl.classList.add('hidden');
+
+      const pin = (document.getElementById('addrPincode').value || '').trim();
+      if (pin !== ALLOWED_PINCODE) {
+        errEl.innerText = 'Coming Soon! Currently we deliver only to P.N. Patti (Pincode 636402).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('placeOrderBtn');
+      btn.disabled = true;
+      btn.innerText = 'Saving Order...';
+
+      try {
+        const landmarkRaw = document.getElementById('addrLandmark').value.trim();
+        const { order } = await apiFetch('/orders', {
+          method: 'POST',
+          body: JSON.stringify({
+            address: {
+              house: document.getElementById('addrHouse').value.trim(),
+              floor: document.getElementById('addrFloor').value.trim(),
+              landmark: [landmarkRaw, `Pincode: ${pin}`].filter(Boolean).join(' • '),
+              receiverPhone: document.getElementById('addrPhone').value.trim(),
+              lat: capturedCoords.lat,
+              lng: capturedCoords.lng
+            },
+            items: cart.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+            slot: document.getElementById('addrSlot').value,
+            paymentMode: document.getElementById('addrPayment').value,
+            couponCode: appliedCoupon
+          })
+        });
+
+        cart = [];
+        appliedCoupon = '';
+        saveCart();
+        closeCheckoutModal();
+
+        document.getElementById('successOrderNumber').innerText = `#${order.orderNumber}`;
+        document.getElementById('successOrderTotal').innerText = `Total: ₹${order.totalAmount} • ${order.paymentMode}`;
+        document.getElementById('orderSuccessModal').classList.remove('hidden');
+      } catch (err) {
+        errEl.innerText = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Place Order';
+      }
+    });
+
+    // ---------------- AUTH MODAL ----------------
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('authError').classList.add('hidden');
+      const isSignup = mode === 'signup';
+      document.getElementById('authModalTitle').innerText = isSignup ? 'Create Free Account' : 'Login to Mettur MeatBox';
+      document.getElementById('authNameWrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('authName').required = isSignup;
+      document.getElementById('authSubmitBtn').innerText = isSignup ? 'Create Account' : 'Login';
+      document.getElementById('tabLoginBtn').className = !isSignup
+        ? 'bg-white shadow-xs text-brand-red font-bold text-xs py-2 rounded-lg transition'
+        : 'text-slate-600 font-bold text-xs py-2 rounded-lg transition';
+      document.getElementById('tabSignupBtn').className = isSignup
+        ? 'bg-white shadow-xs text-brand-red font-bold text-xs py-2 rounded-lg transition'
+        : 'text-slate-600 font-bold text-xs py-2 rounded-lg transition';
+    }
+
+    function openAuthModal() {
+      document.getElementById('authError').classList.add('hidden');
+      if (currentUser) {
+        document.getElementById('authModalTitle').innerText = 'Your Account';
+        document.getElementById('authLoggedInBox').classList.remove('hidden');
+        document.getElementById('authSignedInName').innerText = `${currentUser.name} (${currentUser.phone})`;
+        document.getElementById('authFormContainer').classList.add('hidden');
+      } else {
+        document.getElementById('authLoggedInBox').classList.add('hidden');
+        document.getElementById('authFormContainer').classList.remove('hidden');
+        setAuthMode('login');
+      }
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('authError');
+      errEl.classList.add('hidden');
+      const phone = document.getElementById('authPhone').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value.trim();
+
+      try {
+        const endpoint = authMode === 'signup' ? '/auth/register' : '/auth/login';
+        const payload = authMode === 'signup' ? { name, phone, password } : { phone, password };
+        const data = await apiFetch(endpoint, { method: 'POST', body: JSON.stringify(payload) });
+        setToken(data.token);
+        currentUser = data.user;
+        updateAuthUI();
+        closeAuthModal();
+      } catch (err) {
+        errEl.innerText = err.message;
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    async function logoutCustomer() {
+      try { await apiFetch('/auth/logout', { method: 'POST' }); } catch {}
+      clearToken();
+      currentUser = null;
+      updateAuthUI();
+      closeAuthModal();
+    }
+
+    // ---------------- MY ORDERS WITH BUILT-IN INLINE TRACKER + 1-HOUR CANCEL ----------------
+    async function openMyOrdersModal() {
+      if (!currentUser) {
+        openAuthModal();
+        return;
+      }
+      document.getElementById('myOrdersModal').classList.remove('hidden');
+      const listEl = document.getElementById('myOrdersList');
+      listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-10">Loading your orders...</p>`;
+
+      try {
+        const res = await apiFetch('/orders/my');
+        myOrdersData = res.orders || [];
+        renderMyOrders();
+      } catch (err) {
+        listEl.innerHTML = `<p class="text-center text-xs text-brand-red font-bold py-8">Failed to load orders: ${err.message}</p>`;
+      }
+    }
+
+    function closeMyOrdersModal() {
+      document.getElementById('myOrdersModal').classList.add('hidden');
+    }
+
+    function filterMyOrders(tab, btn) {
+      myOrdersFilter = tab;
+      document.querySelectorAll('.mo-tab').forEach((b) => {
+        b.className = 'mo-tab bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-1.5 rounded-xl shrink-0';
+      });
+      btn.className = 'mo-tab bg-brand-red text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shrink-0';
+      renderMyOrders();
+    }
+
+    async function cancelMyOrder(orderId, orderNumber) {
+      if (!confirm(`Are you sure you want to cancel order #${orderNumber}?`)) return;
+      try {
+        await apiFetch(`/orders/${orderId}/cancel`, {
+          method: 'PATCH',
+          body: JSON.stringify({ reason: 'Cancelled by customer' })
+        });
+        alert(`Order #${orderNumber} has been cancelled.`);
+        await openMyOrdersModal();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function renderMyOrders() {
+      const listEl = document.getElementById('myOrdersList');
+      const filtered = myOrdersData.filter((o) => {
+        if (myOrdersFilter === 'active') return !['DELIVERED', 'CANCELLED'].includes(o.status);
+        if (myOrdersFilter === 'delivered') return o.status === 'DELIVERED';
+        if (myOrdersFilter === 'cancelled') return o.status === 'CANCELLED';
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 text-xs text-slate-400 space-y-1">
+            <i class="fa-solid fa-bag-shopping text-2xl text-slate-300"></i>
+            <p class="font-bold text-slate-500">No orders found</p>
+            <p>Orders you place will appear here with live tracking.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((o) => {
+        const isCancelled = o.status === 'CANCELLED';
+        const activeIdx = STATUS_STEPS.findIndex((s) => s.key === o.status);
+
+        const trackerHtml = isCancelled
+          ? `<div class="bg-red-50 text-brand-red font-bold text-[11px] text-center py-2 rounded-xl">Order Cancelled</div>`
+          : `
+            <div class="grid grid-cols-6 gap-1 pt-1">
+              ${STATUS_STEPS.map((s, idx) => {
+                const done = idx <= activeIdx;
+                return `
+                  <div class="flex flex-col items-center text-center">
+                    <div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black ${done ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-400'}">
+                      ${done ? '<i class="fa-solid fa-check"></i>' : idx + 1}
+                    </div>
+                    <span class="text-[9px] mt-1 leading-tight ${done ? 'font-bold text-slate-800' : 'text-slate-400'}">${s.label}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+        const itemsHtml = (o.items || []).map((i) => `
+          <div class="flex justify-between text-[11px] text-slate-600">
+            <span>${i.product?.name || 'Item'} (${i.product?.weight || ''}) × ${i.quantity}</span>
+            <span class="font-bold text-slate-800">₹${i.lineTotal}</span>
+          </div>
+        `).join('');
+
+        const addrText = o.address
+          ? [o.address.house, o.address.floor, o.address.landmark ? `Near ${o.address.landmark}` : ''].filter(Boolean).join(', ')
+          : '';
+
+        const minsAgo = (Date.now() - new Date(o.createdAt).getTime()) / 60000;
+        const minsLeft = Math.max(0, Math.ceil(60 - minsAgo));
+        const canCancel = !['CANCELLED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(o.status) && minsAgo <= 60;
+        const cancelHtml = canCancel
+          ? `
+            <div class="pt-1 flex justify-end">
+              <button onclick="cancelMyOrder('${o.id}', '${o.orderNumber}')"
+                class="bg-red-50 hover:bg-red-100 text-brand-red border border-red-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition">
+                <i class="fa-solid fa-ban mr-1"></i>Cancel Order (${minsLeft} min left)
+              </button>
+            </div>
+          `
+          : (!['CANCELLED', 'DELIVERED'].includes(o.status)
+              ? `<p class="text-[10px] text-slate-400 text-right pt-1">Cancellation window closed (1 hour limit passed)</p>`
+              : '');
+
+        const logsHtml = (o.trackingLogs && o.trackingLogs.length)
+          ? `
+            <details class="text-[11px] text-slate-600 pt-1">
+              <summary class="cursor-pointer font-bold text-brand-red hover:underline select-none">View timestamp updates (${o.trackingLogs.length})</summary>
+              <div class="mt-2 space-y-1 bg-white border border-slate-100 rounded-xl p-2.5">
+                ${o.trackingLogs.map((l) => `
+                  <div class="flex justify-between gap-2">
+                    <span><b>${l.status.replace(/_/g, ' ')}</b> — ${l.note || 'Updated'}</span>
+                    <span class="text-slate-400 shrink-0">${new Date(l.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </details>
+          `
+          : '';
+
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-black text-sm text-brand-red">#${o.orderNumber}</p>
+                <p class="text-[11px] text-slate-500">${new Date(o.createdAt).toLocaleString('en-IN')}</p>
+              </div>
+              <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full ${ORDER_STATUS_BADGE[o.status] || 'bg-slate-200 text-slate-700'}">
+                ${o.status.replace(/_/g, ' ')}
+              </span>
+            </div>
+
+            <div class="bg-white border border-slate-100 rounded-xl p-2.5">
+              ${trackerHtml}
+            </div>
+
+            <div class="bg-white border border-slate-100 rounded-xl p-2.5 space-y-1">
+              ${itemsHtml}
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500">
+              <div class="space-y-0.5 min-w-0">
+                ${addrText ? `<p class="truncate"><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>${addrText}</p>` : ''}
+                <p><i class="fa-solid fa-clock mr-1 text-slate-400"></i>${o.slot || 'Standard Slot'} • <b>${o.paymentMode === 'UPI_ON_DELIVERY' ? 'UPI' : 'COD'}</b></p>
+              </div>
+              <span class="text-sm font-black text-slate-900 shrink-0">Total: ₹${o.totalAmount}</span>
+            </div>
+
+            ${cancelHtml}
+            ${logsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------- CUSTOMER REVIEWS ----------------
+    const DEFAULT_REVIEWS = [
+      {
+        name: 'Chandrasekar',
+        rating: 5,
+        comment: 'Very fresh country chicken and neat cutting. Delivered right on time in P.N. Patti!',
+        date: '27 Dec 2026'
+      },
+      {
+        name: 'Priya S',
+        rating: 5,
+        comment: 'Mettur dam fish was super clean and fresh. My kids loved it. Will order again.',
+        date: '26 Dec 2026'
+      },
+      {
+        name: 'Karthik M',
+        rating: 5,
+        comment: 'Best mutton shop online in Mettur. Accurate weight and hygienic packing.',
+        date: '25 Dec 2026'
+      }
+    ];
+
+    let selectedReviewRating = 5;
+    let reviewsData = JSON.parse(localStorage.getItem('kc_reviews') || 'null') || DEFAULT_REVIEWS;
+
+    function setReviewRating(rating) {
+      selectedReviewRating = rating;
+      document.querySelectorAll('#starPicker .star-btn').forEach((btn, idx) => {
+        btn.className = idx < rating
+          ? 'star-btn text-amber-400 text-base hover:scale-110 transition'
+          : 'star-btn text-slate-300 text-base hover:scale-110 transition';
+      });
+    }
+
+    function renderReviews() {
+      const grid = document.getElementById('reviewsGrid');
+      if (!grid) return;
+
+      const avg = reviewsData.length
+        ? (reviewsData.reduce((s, r) => s + Number(r.rating || 5), 0) / reviewsData.length).toFixed(1)
+        : '5.0';
+      document.getElementById('avgRatingValue').innerText = avg;
+      document.getElementById('totalReviewsCount').innerText = `${reviewsData.length} review${reviewsData.length === 1 ? '' : 's'}`;
+
+      grid.innerHTML = reviewsData.map((r) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 flex flex-col justify-between hover:shadow-sm transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <div class="text-amber-400 text-xs">
+                ${Array.from({ length: 5 }, (_, i) => `<i class="fa-solid fa-star ${i < r.rating ? '' : 'text-slate-200'}"></i>`).join('')}
+              </div>
+              <span class="text-[10px] text-slate-400 font-semibold">${r.date || ''}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">"${r.comment}"</p>
+          </div>
+          <p class="text-[11px] font-black text-slate-900 pt-2 border-t border-slate-200/70">
+            <i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i>${r.name}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('reviewForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('reviewName').value.trim();
+      const comment = document.getElementById('reviewComment').value.trim();
+      if (!name || !comment) return;
+
+      reviewsData.unshift({
+        name,
+        rating: selectedReviewRating,
+        comment,
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+      });
+      localStorage.setItem('kc_reviews', JSON.stringify(reviewsData));
+      renderReviews();
+      e.target.reset();
+      setReviewRating(5);
+
+      const msg = document.getElementById('reviewMsg');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 3000);
+    });
+  </script>
+
+  <!-- FIREBASE GOOGLE SIGN-IN -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAm5WqgIeNvNOnjVNaUUZXakAM-HduJdMw",
+      authDomain: "mettur-meatbox.firebaseapp.com",
+      projectId: "mettur-meatbox",
+      storageBucket: "mettur-meatbox.firebasestorage.app",
+      messagingSenderId: "29724589590",
+      appId: "1:29724589590:web:8c6e7c15ac9947d0153f37",
+      measurementId: "G-5K8R3304BN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    window.handleGoogleSignIn = async () => {
+      const errEl = document.getElementById('authError');
+      if (errEl) errEl.classList.add('hidden');
+      try {
+        const result = await signInWithPopup(auth, provider);
+        const idToken = await result.user.getIdToken();
+        const data = await apiFetch('/auth/google', { method: 'POST', body: JSON.stringify({ idToken }) });
+        setToken(data.token);
+        currentUser = data.user;
+        updateAuthUI();
+        closeAuthModal();
+      } catch (err) {
+        if (errEl) {
+          errEl.innerText = err.message || 'Google sign-in failed.';
+          errEl.classList.remove('hidden');
+        }
+      }
+    };
+  </script>
+</body>
+</html>
