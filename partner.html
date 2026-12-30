@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mettur MeatBox — Partner App</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 16px;
+      max-width: 440px;
+      margin: auto;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .header h2 { margin: 0; font-size: 20px; color: #D11243; }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-green { background: #16a34a; width: 100%; font-size: 15px; }
+    .btn-red { background: #dc2626; width: 100%; font-size: 15px; }
+    .btn-blue { background: #2563eb; }
+    .btn-orange { background: #ea580c; }
+    .btn-slate { background: #475569; font-size: 12px; padding: 6px 10px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .status-text {
+      margin: 10px 0 0;
+      color: #475569;
+      font-size: 13px;
+    }
+    .order-meta {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>🛵 Mettur MeatBox Partner</h2>
+    <button class="btn-slate" onclick="loadOrders()">↻ Refresh</button>
+  </div>
+
+  <div class="card">
+    <input id="phone" type="tel" maxlength="10" value="9345989176" placeholder="Partner Mobile Number" onchange="loadOrders()" />
+    <button id="toggleBtn" class="btn-green">Start Live Tracking</button>
+    <p id="status" class="status-text">Idle — tap Start Live Tracking when on duty.</p>
+  </div>
+
+  <h3 style="font-size:15px;margin:16px 0 8px;">Assigned Orders</h3>
+  <div id="ordersList">
+    <div class="card" style="color:#64748b;">Loading orders...</div>
+  </div>
+
+  <script>
+    const API_BASE = 'https://mettur-meatbox-production.up.railway.app/api';
+    let watchId = null;
+
+    async function loadOrders() {
+      const phone = document.getElementById('phone').value.trim();
+      const container = document.getElementById('ordersList');
+      if (!phone) {
+        container.innerHTML = '<div class="card" style="color:#dc2626;">Enter your 10-digit partner phone number.</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/delivery/my-orders/${phone}`);
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          container.innerHTML = `<div class="card" style="color:#dc2626;">${data.error || 'Could not load orders.'}</div>`;
+          return;
+        }
+
+        if (!data.orders || !data.orders.length) {
+          container.innerHTML = '<div class="card" style="color:#64748b;">No active orders assigned right now.</div>';
+          return;
+        }
+
+        container.innerHTML = data.orders.map((o) => {
+          const origin = encodeURIComponent(
+            o.hub?.address || '2, Chinna Aiya Redi Theru, P.N. Patti, Karumalai Koodal, Mettur, Tamil Nadu 636402'
+          );
+          const lat = o.deliveryLat ?? o.address?.lat;
+          const lng = o.deliveryLng ?? o.address?.lng;
+          const addrText = o.address
+            ? `${o.address.house}${o.address.landmark ? ', ' + o.address.landmark : ''}`
+            : 'Pinned GPS location';
+          const dest = (lat != null && lng != null)
+            ? `${lat},${lng}`
+            : encodeURIComponent(`${addrText}, Mettur, Tamil Nadu`);
+          const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}&travelmode=two_wheeler`;
+          const customerPhone = o.address?.receiverPhone || '';
+
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:#D11243;font-size:15px;">#${o.orderNumber}</strong>
+                <span class="badge">${o.deliveryStatus}</span>
+              </div>
+              <p class="order-meta">
+                <strong>₹${o.totalAmount}</strong> • ${o.paymentMode}<br/>
+                📞 ${customerPhone || 'N/A'}<br/>
+                📍 ${addrText}
+              </p>
+              <div class="actions">
+                <a href="${mapUrl}" target="_blank" style="text-decoration:none;">
+                  <button type="button" class="btn-blue">🗺 Route</button>
+                </a>
+                ${customerPhone ? `<a href="tel:${customerPhone}" style="text-decoration:none;"><button type="button" class="btn-slate" style="padding:10px 12px;font-size:14px;">📞 Call</button></a>` : ''}
+                ${o.deliveryStatus === 'ASSIGNED'
+                  ? `<button type="button" class="btn-orange" onclick="updateStatus('${o.id}','PICKED_UP')">Picked Up</button>`
+                  : `<button type="button" class="btn-green" style="width:auto;" onclick="updateStatus('${o.id}','DELIVERED')">Delivered</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = '<div class="card" style="color:#dc2626;">Network error loading orders. Retrying...</div>';
+        console.error('Load orders error:', err);
+      }
+    }
+
+    async function updateStatus(orderId, status) {
+      const phone = document.getElementById('phone').value.trim();
+      try {
+        const res = await fetch(`${API_BASE}/delivery/order/${orderId}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status, phone })
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          alert(data.error || 'Failed to update status.');
+          return;
+        }
+        loadOrders();
+      } catch (err) {
+        alert('Network error updating status.');
+      }
+    }
+
+    document.getElementById('toggleBtn').addEventListener('click', () => {
+      const btn = document.getElementById('toggleBtn');
+      const status = document.getElementById('status');
+      const phone = document.getElementById('phone').value.trim();
+
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        btn.textContent = 'Start Live Tracking';
+        btn.className = 'btn-green';
+        status.textContent = 'Tracking stopped.';
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        status.textContent = 'GPS not supported on this browser.';
+        return;
+      }
+
+      btn.textContent = 'Stop Live Tracking';
+      btn.className = 'btn-red';
+      status.textContent = 'Getting GPS signal...';
+
+      watchId = navigator.geolocation.watchPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          status.textContent = `Live: ${lat.toFixed(5)}, ${lng.toFixed(5)} (${new Date().toLocaleTimeString()})`;
+          try {
+            await fetch(`${API_BASE}/delivery/location`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ phone, lat, lng, isOnline: true })
+            });
+          } catch (err) {
+            status.textContent = `GPS ok, sync failed: ${err.message}`;
+          }
+        },
+        (err) => {
+          status.textContent = `GPS Error: ${err.message}`;
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+      );
+    });
+
+    loadOrders();
+    setInterval(loadOrders, 15000);
+  </script>
+</body>
+</html>

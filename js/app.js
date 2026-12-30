@@ -1,5 +1,5 @@
 // ============================================================
-// Kaveri Cuts — Storefront API Integration (app.js)
+// Mettur MeatBox — Storefront API Integration (app.js)
 // ============================================================
 
 const SHOP_WHATSAPP = '919345989176'; // Your WhatsApp number
@@ -238,7 +238,7 @@ async function submitOrder({ house, floor, landmark, receiverPhone, slot, paymen
     .join('\n');
 
   const msg =
-    `*New Order — Kaveri Cuts (#${order.orderNumber})*\n` +
+    `*New Order — Mettur MeatBox (#${order.orderNumber})*\n` +
     `Customer: ${currentUser.name} (${order.address.receiverPhone})\n` +
     `Slot: ${order.slot}\n` +
     `Payment: ${order.paymentMode}\n` +

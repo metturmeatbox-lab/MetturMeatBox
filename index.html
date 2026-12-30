@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Google Maps Places API (Autocomplete) -->
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDpqE308N09cJO9jpr8NPJKny4JJoPR_Ns&libraries=places" async defer></script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDpqE308N09cJO9jpr8NPJKny4JJoPR_Ns&libraries=places&loading=async" async defer></script>
   <style>
     /* Keep Google Places dropdown above the checkout modal */
     .pac-container { z-index: 9999 !important; }
@@ -672,7 +672,7 @@
       </div>
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1">
         <p class="text-[11px] text-slate-500">Order Number</p>
-        <p id="successOrderNumber" class="text-lg font-black text-brand-red tracking-wide">#KC-0000</p>
+        <p id="successOrderNumber" class="text-lg font-black text-brand-red tracking-wide">#MMB-0000</p>
         <p id="successOrderTotal" class="text-xs font-bold text-slate-700"></p>
       </div>
       <div class="grid grid-cols-2 gap-2">
@@ -794,7 +794,22 @@
     let searchTimer = null;
     let authMode = 'login';
 
-    const ALLOWED_PINCODE = '636402';
+    const HUB_CENTER = { lat: 11.804042, lng: 77.832448 };
+const MAX_DELIVERY_KM = 5;
+
+function getDistanceKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+let deliveryCircle = null;
 
     // Mutton daily cutoff: available until 4:00 PM (16:00)
     const MUTTON_CUTOFF_HOUR = 16;
@@ -957,7 +972,7 @@
         const params = new URLSearchParams();
         if (activeCategory && activeCategory !== 'all') params.append('category', activeCategory);
         if (activeSearch) params.append('search', activeSearch);
-        params.append('includeOutOfStock', 'true'); // optional safeguard if backend supports it
+        params.append('includeOutOfStock', 'true');
         const query = params.toString() ? `?${params.toString()}` : '';
         const { products } = await apiFetch(`/products${query}`);
         allProducts = products;
@@ -1206,84 +1221,100 @@
       document.getElementById('addrPhone').value = phone;
       populateDeliverySlots();
       document.getElementById('checkoutModal').classList.remove('hidden');
-      initCheckoutMap(capturedCoords.lat || 11.7863, capturedCoords.lng || 77.8008);
-      validateServicePincode();
+      initCheckoutMap(capturedCoords.lat || HUB_CENTER.lat, capturedCoords.lng || HUB_CENTER.lng);
+      validateDeliveryRadius();
     }
 
     function closeCheckoutModal() { document.getElementById('checkoutModal').classList.add('hidden'); }
     function closeSuccessModal() { document.getElementById('orderSuccessModal').classList.add('hidden'); }
 
-    function validateServicePincode() {
-      const pin = (document.getElementById('addrPincode')?.value || '').trim();
-      const alertEl = document.getElementById('pincodeAlert');
-      const btn = document.getElementById('placeOrderBtn');
-      if (!alertEl || !btn) return true;
+    function validateDeliveryRadius() {
+  const alertEl = document.getElementById('pincodeAlert');
+  const btn = document.getElementById('placeOrderBtn');
+  if (!alertEl || !btn) return true;
 
-      if (pin.length === 0) {
-        alertEl.classList.add('hidden');
-        btn.disabled = false;
-        btn.classList.remove('opacity-50', 'cursor-not-allowed');
-        return false;
-      }
+  if (capturedCoords.lat == null || capturedCoords.lng == null) {
+    alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+    alertEl.innerHTML = '<i class="fa-solid fa-location-crosshairs mr-1"></i>Please pin your delivery location on the map (or tap Use GPS) to verify our 5 km delivery zone.';
+    alertEl.classList.remove('hidden');
+    btn.disabled = true;
+    btn.classList.add('opacity-50', 'cursor-not-allowed');
+    return false;
+  }
 
-      if (pin === ALLOWED_PINCODE) {
-        alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-        alertEl.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Delivery available in P.N. Patti (636402)!';
-        alertEl.classList.remove('hidden');
-        btn.disabled = false;
-        btn.classList.remove('opacity-50', 'cursor-not-allowed');
-        return true;
-      }
+  const dist = getDistanceKm(
+    HUB_CENTER.lat,
+    HUB_CENTER.lng,
+    capturedCoords.lat,
+    capturedCoords.lng
+  );
 
-      if (pin.length === 6) {
-        alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
-        alertEl.innerHTML = `<i class="fa-solid fa-clock mr-1"></i>Coming Soon! Currently we only deliver to <b>P.N. Patti (636402)</b>. Delivery to <b>${pin}</b> is not available yet.`;
-        alertEl.classList.remove('hidden');
-        btn.disabled = true;
-        btn.classList.add('opacity-50', 'cursor-not-allowed');
-        return false;
-      }
+  if (dist <= MAX_DELIVERY_KM) {
+    alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+    alertEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Delivery available! (${dist.toFixed(2)} km from our hub — within ${MAX_DELIVERY_KM} km zone)`;
+    alertEl.classList.remove('hidden');
+    btn.disabled = false;
+    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+    return true;
+  }
 
-      alertEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.classList.add('opacity-50', 'cursor-not-allowed');
-      return false;
-    }
+  alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+  alertEl.innerHTML = `<i class="fa-solid fa-clock mr-1"></i>Not Available • Coming Soon! Your location is <b>${dist.toFixed(2)} km</b> away. Currently we deliver only within <b>${MAX_DELIVERY_KM} km</b> of our P.N. Patti hub.`;
+  alertEl.classList.remove('hidden');
+  btn.disabled = true;
+  btn.classList.add('opacity-50', 'cursor-not-allowed');
+  return false;
+}
 
+function validateServicePincode() {
+  return validateDeliveryRadius();
+}
     // ---------------- LEAFLET + GOOGLE TILES + AUTOCOMPLETE ----------------
-    function initCheckoutMap(lat = 11.7863, lng = 77.8008) {
-      if (!mapInstance) {
-        mapInstance = L.map('checkoutMap', { zoomControl: true }).setView([lat, lng], 16);
+    function initCheckoutMap(lat = HUB_CENTER.lat, lng = HUB_CENTER.lng) {
+  if (!mapInstance) {
+    mapInstance = L.map('checkoutMap', { zoomControl: true }).setView([lat, lng], 13);
 
-        currentTileLayer = L.tileLayer(GOOGLE_TILES.hybrid, {
-          maxZoom: 20,
-          subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-          attribution: '© Google'
-        }).addTo(mapInstance);
+    currentTileLayer = L.tileLayer(GOOGLE_TILES.hybrid, {
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      attribution: '© Google'
+    }).addTo(mapInstance);
 
-        mapMarker = L.marker([lat, lng], { draggable: true }).addTo(mapInstance);
+    // 5 km delivery zone circle around hub
+    deliveryCircle = L.circle([HUB_CENTER.lat, HUB_CENTER.lng], {
+      radius: MAX_DELIVERY_KM * 1000,
+      color: '#D11243',
+      weight: 2,
+      fillColor: '#D11243',
+      fillOpacity: 0.08
+    }).addTo(mapInstance);
 
-        mapMarker.on('dragend', () => {
-          const pos = mapMarker.getLatLng();
-          capturedCoords = { lat: pos.lat, lng: pos.lng };
-          document.getElementById('gpsStatus').innerText =
-            `Pinned: ${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`;
-        });
+    mapMarker = L.marker([lat, lng], { draggable: true }).addTo(mapInstance);
 
-        mapInstance.on('click', (e) => {
-          mapMarker.setLatLng(e.latlng);
-          capturedCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
-          document.getElementById('gpsStatus').innerText =
-            `Pinned: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
-        });
-      } else {
-        mapInstance.setView([lat, lng], 17);
-        mapMarker.setLatLng([lat, lng]);
-      }
+    mapMarker.on('dragend', () => {
+      const pos = mapMarker.getLatLng();
+      capturedCoords = { lat: pos.lat, lng: pos.lng };
+      document.getElementById('gpsStatus').innerText =
+        `Pinned: ${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`;
+      validateDeliveryRadius();
+    });
 
-      setTimeout(() => mapInstance.invalidateSize(), 250);
-      initPlacesAutocomplete();
-    }
+    mapInstance.on('click', (e) => {
+      mapMarker.setLatLng(e.latlng);
+      capturedCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
+      document.getElementById('gpsStatus').innerText =
+        `Pinned: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+      validateDeliveryRadius();
+    });
+  } else {
+    mapInstance.setView([lat, lng], 14);
+    mapMarker.setLatLng([lat, lng]);
+  }
+
+  setTimeout(() => mapInstance.invalidateSize(), 250);
+  initPlacesAutocomplete();
+  validateDeliveryRadius();
+}
 
     function switchMapLayer(type) {
       if (!mapInstance) return;
@@ -1355,12 +1386,12 @@
       const errEl = document.getElementById('checkoutError');
       errEl.classList.add('hidden');
 
-      const pin = (document.getElementById('addrPincode').value || '').trim();
-      if (pin !== ALLOWED_PINCODE) {
-        errEl.innerText = 'Coming Soon! Currently we deliver only to P.N. Patti (Pincode 636402).';
-        errEl.classList.remove('hidden');
-        return;
-      }
+      if (!validateDeliveryRadius()) {
+  errEl.innerText = 'Not Available • Coming Soon! Currently we deliver only within 5 km of our hub.';
+  errEl.classList.remove('hidden');
+  return;
+}
+const pin = (document.getElementById('addrPincode').value || '').trim();
 
       const btn = document.getElementById('placeOrderBtn');
       btn.disabled = true;

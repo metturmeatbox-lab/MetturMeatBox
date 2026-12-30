@@ -1,10 +1,9 @@
-<!-- AIzaSyDpqE308N09cJO9jpr8NPJKny4JJoPR_Ns -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kaveri Cuts — Admin Panel</title>
+  <title>Mettur MeatBox — Admin Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script>
@@ -27,8 +26,8 @@
           <i class="fa-solid fa-shield-halved"></i>
         </div>
         <div>
-          <h1 class="text-base font-black">Kaveri Cuts Admin</h1>
-          <p class="text-[11px] text-slate-500">Sign in to manage orders, payments & products</p>
+          <h1 class="text-base font-black">Mettur MeatBox Admin</h1>
+          <p class="text-[11px] text-slate-500">Sign in to manage orders, payments, products & live delivery</p>
         </div>
       </div>
 
@@ -55,14 +54,17 @@
             <i class="fa-solid fa-drumstick-bite"></i>
           </div>
           <div>
-            <h1 class="text-sm sm:text-base font-black leading-none">Kaveri Cuts — Admin</h1>
-            <p class="text-[11px] text-slate-500">Orders, Payments, Customers & Products</p>
+            <h1 class="text-sm sm:text-base font-black leading-none">Mettur MeatBox — Admin</h1>
+            <p class="text-[11px] text-slate-500">Orders, Payments, Products & Live Delivery Map</p>
           </div>
         </div>
         <div class="flex items-center space-x-2">
           <button onclick="refreshAll()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl">
             <i class="fa-solid fa-rotate mr-1"></i> Refresh
           </button>
+          <a href="./admin-tracking.html" class="hidden sm:inline-block bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-3 py-2 rounded-xl">
+            <i class="fa-solid fa-map-location-dot mr-1"></i> Full Map
+          </a>
           <a href="./index.html" class="hidden sm:inline-block bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl">
             Storefront
           </a>
@@ -85,6 +87,10 @@
         <button id="tabProductsBtn" onclick="switchTab('products')"
           class="bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition">
           <i class="fa-solid fa-boxes-stacked mr-1"></i> Products
+        </button>
+        <button id="tabTrackingBtn" onclick="switchTab('tracking')"
+          class="bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition">
+          <i class="fa-solid fa-motorcycle mr-1"></i> Live Tracking
         </button>
       </div>
     </header>
@@ -123,7 +129,6 @@
             </button>
           </div>
 
-          <!-- Advanced Filters Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 text-xs">
             <input id="orderSearch" type="text" placeholder="Search #, name, phone, item..."
               oninput="renderOrdersTable()"
@@ -313,6 +318,47 @@
           </table>
         </div>
       </section>
+
+      <!-- ================= LIVE TRACKING SECTION ================= -->
+      <section id="trackingSection" class="hidden bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-black">Live Delivery Partner Tracking & Routing</h2>
+            <p id="trackLastUpdated" class="text-[11px] text-slate-500">Click an active order to draw live route & ETA on Google Maps.</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="fetchTrackingData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl">
+              <i class="fa-solid fa-rotate mr-1"></i> Sync Now
+            </button>
+            <a href="./admin-tracking.html" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl">
+              <i class="fa-solid fa-up-right-from-square mr-1"></i> Open Fullscreen
+            </a>
+          </div>
+        </div>
+
+        <div id="trackRouteInfo" class="hidden px-4 py-2.5 bg-emerald-50 border-b border-emerald-200 text-xs font-bold text-emerald-800"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3">
+          <div class="border-r border-slate-200 divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+            <div class="p-3 bg-slate-50">
+              <h3 class="text-[10px] font-black uppercase text-slate-500 tracking-wider mb-2">Active Orders</h3>
+              <div id="trackOrdersList" class="space-y-2 text-xs">
+                <p class="text-slate-400">Loading active orders...</p>
+              </div>
+            </div>
+            <div class="p-3 bg-white">
+              <h3 class="text-[10px] font-black uppercase text-slate-500 tracking-wider mb-2">Delivery Partners</h3>
+              <div id="trackPartnersList" class="space-y-2 text-xs">
+                <p class="text-slate-400">Loading partners...</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2">
+            <div id="live-map" class="w-full h-[540px] bg-slate-100"></div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -322,7 +368,7 @@
     <div class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between">
         <div>
-          <h3 id="detailOrderNumber" class="text-lg font-black text-brand-red">#KC-0000</h3>
+          <h3 id="detailOrderNumber" class="text-lg font-black text-brand-red">#MMB-0000</h3>
           <p id="detailOrderDate" class="text-[11px] text-slate-500"></p>
         </div>
         <button onclick="closeOrderDetailModal()" class="text-slate-400 hover:text-slate-700 text-lg">
@@ -457,7 +503,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Brand</label>
-            <input id="prodBrand" value="Kaveri Cuts" placeholder="Kaveri Cuts"
+            <input id="prodBrand" value="Mettur MeatBox" placeholder="Mettur MeatBox"
               class="w-full border border-slate-300 rounded-xl px-3 py-2 outline-none focus:border-brand-red" />
           </div>
         </div>
@@ -490,11 +536,26 @@
   </div>
 
   <script src="./js/api.js"></script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDpqE308N09cJO9jpr8NPJKny4JJoPR_Ns"></script>
   <script>
+    const TRACKING_API_BASE = 'https://mettur-meatbox-production.up.railway.app/api';
+    const DEFAULT_CENTER = { lat: 11.7863, lng: 77.8008 };
+
     let allOrders = [];
     let allProducts = [];
     let selectedOrderId = null;
     let activeTab = 'orders';
+
+    // Live Tracking Map State
+    let liveMap = null;
+    let directionsService = null;
+    let directionsRenderer = null;
+    let hubMarkers = {};
+    let partnerMarkers = {};
+    let orderMarkers = {};
+    let selectedTrackOrderId = null;
+    let latestTrackData = { hubs: [], partners: [], activeOrders: [] };
+    let trackingTimer = null;
 
     const STATUS_COLORS = {
       PLACED: 'bg-blue-100 text-blue-700',
@@ -570,6 +631,7 @@
 
     async function refreshAll() {
       await Promise.all([loadDashboard(), loadProducts()]);
+      if (activeTab === 'tracking') await fetchTrackingData();
     }
 
     async function adminLogout() {
@@ -583,16 +645,26 @@
       document.getElementById('ordersSection').classList.toggle('hidden', tab !== 'orders');
       document.getElementById('paymentsSection').classList.toggle('hidden', tab !== 'payments');
       document.getElementById('productsSection').classList.toggle('hidden', tab !== 'products');
+      document.getElementById('trackingSection').classList.toggle('hidden', tab !== 'tracking');
 
       const activeCls = 'bg-brand-red text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition';
       const idleCls = 'bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition';
       document.getElementById('tabOrdersBtn').className = tab === 'orders' ? activeCls : idleCls;
       document.getElementById('tabPaymentsBtn').className = tab === 'payments' ? activeCls : idleCls;
       document.getElementById('tabProductsBtn').className = tab === 'products' ? activeCls : idleCls;
+      document.getElementById('tabTrackingBtn').className = tab === 'tracking' ? activeCls : idleCls;
 
       if (tab === 'payments') renderPaymentsDashboard();
       if (tab === 'orders') renderOrdersTable();
       if (tab === 'products') renderProductsTable();
+      if (tab === 'tracking') {
+        initLiveMap();
+        fetchTrackingData();
+        if (!trackingTimer) trackingTimer = setInterval(fetchTrackingData, 5000);
+      } else if (trackingTimer) {
+        clearInterval(trackingTimer);
+        trackingTimer = null;
+      }
     }
 
     function matchesDayFilter(dateStr, filterValue, customDateStr = '') {
@@ -1031,13 +1103,13 @@
         document.getElementById('prodPrice').value = p.price || '';
         document.getElementById('prodOriginalPrice').value = p.originalPrice || '';
         document.getElementById('prodServings').value = p.servings || '';
-        document.getElementById('prodBrand').value = p.brand || 'Kaveri Cuts';
+        document.getElementById('prodBrand').value = p.brand || 'Mettur MeatBox';
         document.getElementById('prodImageUrl').value = p.imageUrl || '';
         document.getElementById('prodInStock').checked = Boolean(p.inStock);
         document.getElementById('prodBestseller').checked = Boolean(p.isBestseller);
       } else {
         document.getElementById('productForm').reset();
-        document.getElementById('prodBrand').value = 'Kaveri Cuts';
+        document.getElementById('prodBrand').value = 'Mettur MeatBox';
         document.getElementById('prodInStock').checked = true;
       }
 
@@ -1060,7 +1132,7 @@
         price: Number(document.getElementById('prodPrice').value),
         originalPrice: document.getElementById('prodOriginalPrice').value ? Number(document.getElementById('prodOriginalPrice').value) : null,
         servings: document.getElementById('prodServings').value.trim() || null,
-        brand: document.getElementById('prodBrand').value.trim() || 'Kaveri Cuts',
+        brand: document.getElementById('prodBrand').value.trim() || 'Mettur MeatBox',
         imageUrl: document.getElementById('prodImageUrl').value.trim() || null,
         inStock: document.getElementById('prodInStock').checked,
         isBestseller: document.getElementById('prodBestseller').checked
@@ -1100,6 +1172,219 @@
       } catch (err) {
         alert(err.message);
       }
+    }
+
+    // ---------------- LIVE TRACKING MAP & ROUTING ----------------
+    function initLiveMap() {
+      if (liveMap) {
+        google.maps.event.trigger(liveMap, 'resize');
+        return;
+      }
+      liveMap = new google.maps.Map(document.getElementById('live-map'), {
+        center: DEFAULT_CENTER,
+        zoom: 13,
+        mapTypeControl: false,
+        streetViewControl: false
+      });
+
+      directionsService = new google.maps.DirectionsService();
+      directionsRenderer = new google.maps.DirectionsRenderer({
+        map: liveMap,
+        suppressMarkers: true,
+        polylineOptions: {
+          strokeColor: '#2563eb',
+          strokeWeight: 5
+        }
+      });
+    }
+
+    async function fetchTrackingData() {
+      try {
+        const res = await fetch(`${TRACKING_API_BASE}/delivery/track`);
+        const data = await res.json();
+        if (!data.success) return;
+
+        latestTrackData = data;
+        document.getElementById('trackLastUpdated').innerText =
+          `Updated: ${new Date().toLocaleTimeString()} • ${(data.activeOrders || []).length} active delivery(s)`;
+
+        renderTrackHubs(data.hubs || []);
+        renderTrackPartners(data.partners || []);
+        renderTrackOrders(data.activeOrders || []);
+
+        if (selectedTrackOrderId) {
+          const activeOrder = (data.activeOrders || []).find((o) => o.id === selectedTrackOrderId);
+          if (activeOrder) drawRouteForTrackOrder(activeOrder, false);
+        }
+      } catch (err) {
+        document.getElementById('trackLastUpdated').innerText = 'Connection error — retrying...';
+        console.error('Tracking fetch error:', err);
+      }
+    }
+
+    function renderTrackHubs(hubs) {
+      if (!liveMap) return;
+      hubs.forEach((hub) => {
+        if (hub.lat == null || hub.lng == null) return;
+        const pos = { lat: Number(hub.lat), lng: Number(hub.lng) };
+        if (!hubMarkers[hub.id]) {
+          hubMarkers[hub.id] = new google.maps.Marker({
+            position: pos,
+            map: liveMap,
+            title: `Hub: ${hub.name}`,
+            label: { text: 'H', color: '#fff', fontWeight: 'bold' },
+            icon: {
+              path: google.maps.SymbolPath.CIRCLE,
+              scale: 12,
+              fillColor: '#D11243',
+              fillOpacity: 1,
+              strokeColor: '#fff',
+              strokeWeight: 2
+            }
+          });
+        }
+      });
+    }
+
+    function renderTrackPartners(partners) {
+      const container = document.getElementById('trackPartnersList');
+      if (!partners.length) {
+        container.innerHTML = '<p class="text-slate-400">No delivery partners configured.</p>';
+        return;
+      }
+
+      container.innerHTML = partners.map((p) => `
+        <div onclick="focusTrackPartner('${p.id}')" class="border border-slate-200 rounded-xl p-2.5 cursor-pointer hover:border-blue-400 hover:bg-blue-50/40 transition">
+          <div class="flex items-center justify-between">
+            <strong class="text-slate-900">${p.name}</strong>
+            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${p.isOnline ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-brand-red'}">
+              ${p.isOnline ? 'ONLINE' : 'OFFLINE'}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5">📞 ${p.phone}</p>
+          <p class="text-[10px] text-slate-400">
+            ${p.lastSeenAt ? 'Last ping: ' + new Date(p.lastSeenAt).toLocaleTimeString() : 'No GPS ping yet'}
+          </p>
+        </div>
+      `).join('');
+
+      if (!liveMap) return;
+      partners.forEach((p) => {
+        if (p.currentLat == null || p.currentLng == null) return;
+        const pos = { lat: Number(p.currentLat), lng: Number(p.currentLng) };
+        if (partnerMarkers[p.id]) {
+          partnerMarkers[p.id].setPosition(pos);
+        } else {
+          partnerMarkers[p.id] = new google.maps.Marker({
+            position: pos,
+            map: liveMap,
+            title: `Partner: ${p.name} (${p.phone})`,
+            label: { text: '🛵', fontSize: '18px' }
+          });
+        }
+      });
+    }
+
+    function renderTrackOrders(orders) {
+      const container = document.getElementById('trackOrdersList');
+      if (!orders.length) {
+        container.innerHTML = '<p class="text-slate-400">No active deliveries right now.</p>';
+        return;
+      }
+
+      container.innerHTML = orders.map((o) => `
+        <div onclick="selectTrackOrder('${o.id}')" class="border ${selectedTrackOrderId === o.id ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-white'} rounded-xl p-2.5 cursor-pointer hover:border-blue-400 transition">
+          <div class="flex items-center justify-between">
+            <strong class="text-brand-red">#${o.orderNumber}</strong>
+            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${o.deliveryStatus}</span>
+          </div>
+          <p class="text-[11px] font-bold text-slate-800 mt-0.5">₹${o.totalAmount} • ${o.paymentMode}</p>
+          <p class="text-[10px] text-slate-500">${o.address ? o.address.house : 'Pinned GPS location'}</p>
+        </div>
+      `).join('');
+
+      if (!liveMap) return;
+      orders.forEach((o) => {
+        const lat = o.deliveryLat ?? o.address?.lat;
+        const lng = o.deliveryLng ?? o.address?.lng;
+        if (lat == null || lng == null) return;
+        const pos = { lat: Number(lat), lng: Number(lng) };
+        if (!orderMarkers[o.id]) {
+          orderMarkers[o.id] = new google.maps.Marker({
+            position: pos,
+            map: liveMap,
+            title: `Order #${o.orderNumber}`,
+            icon: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+          });
+          orderMarkers[o.id].addListener('click', () => selectTrackOrder(o.id));
+        }
+      });
+    }
+
+    function focusTrackPartner(partnerId) {
+      const marker = partnerMarkers[partnerId];
+      if (marker && liveMap) {
+        liveMap.panTo(marker.getPosition());
+        liveMap.setZoom(15);
+      }
+    }
+
+    function selectTrackOrder(orderId) {
+      selectedTrackOrderId = orderId;
+      const order = (latestTrackData.activeOrders || []).find((o) => o.id === orderId);
+      if (order) {
+        drawRouteForTrackOrder(order, true);
+        renderTrackOrders(latestTrackData.activeOrders || []);
+      }
+    }
+
+    function drawRouteForTrackOrder(order, fitBounds) {
+      if (!directionsService || !directionsRenderer) return;
+      const partner = order.deliveryPartner;
+      const hub = order.hub;
+      const destLat = order.deliveryLat ?? order.address?.lat;
+      const destLng = order.deliveryLng ?? order.address?.lng;
+      const infoEl = document.getElementById('trackRouteInfo');
+
+      if (destLat == null || destLng == null) {
+        infoEl.classList.remove('hidden');
+        infoEl.innerText = `Order #${order.orderNumber} has no GPS coordinates saved.`;
+        return;
+      }
+
+      const origin = (partner && partner.currentLat != null && partner.currentLng != null)
+        ? { lat: Number(partner.currentLat), lng: Number(partner.currentLng) }
+        : (hub && hub.lat != null && hub.lng != null)
+          ? { lat: Number(hub.lat), lng: Number(hub.lng) }
+          : DEFAULT_CENTER;
+
+      const destination = { lat: Number(destLat), lng: Number(destLng) };
+
+      directionsService.route(
+        {
+          origin,
+          destination,
+          travelMode: google.maps.TravelMode.DRIVING
+        },
+        (result, status) => {
+          if (status === 'OK') {
+            directionsRenderer.setDirections(result);
+            const leg = result.routes[0].legs[0];
+            infoEl.classList.remove('hidden');
+            infoEl.innerHTML =
+              `Order <strong>#${order.orderNumber}</strong> • ` +
+              `Distance: <strong>${leg.distance.text}</strong> • ` +
+              `ETA: <strong>${leg.duration.text}</strong>`;
+
+            if (fitBounds) {
+              const bounds = new google.maps.LatLngBounds();
+              bounds.extend(origin);
+              bounds.extend(destination);
+              liveMap.fitBounds(bounds);
+            }
+          }
+        }
+      );
     }
   </script>
 </body>
