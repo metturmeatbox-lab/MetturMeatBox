@@ -1,5 +1,6 @@
 // const API_BASE = 'http://localhost:5000/api';
 const API_BASE = 'https://mettur-meatbox-production.up.railway.app/api';
+FRONTEND_URL=https://metturmeatbox.in
 
 function getToken() {
   return localStorage.getItem('kc_token');
