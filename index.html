@@ -779,7 +779,7 @@
       await checkSession();
       await fetchProducts();
       updateCartUI();
-      renderReviews();
+      await loadReviews();
       populateDeliverySlots();
     });
 
@@ -1499,7 +1499,24 @@
       { name: 'Karthik M', rating: 5, comment: 'Best mutton shop online in Mettur. Accurate weight and hygienic packing.', date: '25 Dec 2026' }
     ];
     let selectedReviewRating = 5;
-    let reviewsData = JSON.parse(localStorage.getItem('kc_reviews') || 'null') || DEFAULT_REVIEWS;
+    let reviewsData = [...DEFAULT_REVIEWS];
+
+    async function loadReviews() {
+      try {
+        const res = await apiFetch('/reviews');
+        if (Array.isArray(res.reviews) && res.reviews.length) {
+          reviewsData = res.reviews.map((r) => ({
+            name: r.name,
+            rating: r.rating,
+            comment: r.comment,
+            date: new Date(r.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+          }));
+        }
+      } catch (err) {
+        console.warn('Using default reviews:', err.message);
+      }
+      renderReviews();
+    }
 
     function setReviewRating(rating) {
       selectedReviewRating = rating;
@@ -1532,19 +1549,26 @@
       `).join('');
     }
 
-    document.getElementById('reviewForm').addEventListener('submit', (e) => {
+    document.getElementById('reviewForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('reviewName').value.trim();
       const comment = document.getElementById('reviewComment').value.trim();
       if (!name || !comment) return;
-      reviewsData.unshift({ name, rating: selectedReviewRating, comment, date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) });
-      localStorage.setItem('kc_reviews', JSON.stringify(reviewsData));
-      renderReviews();
-      e.target.reset();
-      setReviewRating(5);
-      const msg = document.getElementById('reviewMsg');
-      msg.classList.remove('hidden');
-      setTimeout(() => msg.classList.add('hidden'), 3000);
+
+      try {
+        await apiFetch('/reviews', {
+          method: 'POST',
+          body: JSON.stringify({ name, rating: selectedReviewRating, comment })
+        });
+        await loadReviews();
+        e.target.reset();
+        setReviewRating(5);
+        const msg = document.getElementById('reviewMsg');
+        msg.classList.remove('hidden');
+        setTimeout(() => msg.classList.add('hidden'), 3000);
+      } catch (err) {
+        alert(err.message || 'Could not save review right now.');
+      }
     });
   </script>
 
@@ -1582,7 +1606,13 @@
         closeAuthModal();
       } catch (err) {
         if (errEl) {
-          errEl.innerText = err.message || 'Google sign-in failed.';
+          if (err.code === 'auth/popup-blocked') {
+            errEl.innerText = 'Popup was blocked by your browser. Please allow popups for metturmeatbox.in or login with your mobile number below.';
+          } else if (err.code === 'auth/popup-closed-by-user') {
+            errEl.innerText = 'Google sign-in was cancelled. Please try again.';
+          } else {
+            errEl.innerText = err.message || 'Google sign-in failed.';
+          }
           errEl.classList.remove('hidden');
         }
       }
