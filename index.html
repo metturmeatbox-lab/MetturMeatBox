@@ -846,9 +846,8 @@
       const inCart = cart.find((i) => i.productId === p.id);
       const qty = inCart ? inCart.quantity : 0;
       const adminSoldOut = isProductSoldOutInAdmin(p);
-      const muttonTimeOut = muttonSoldOut && isMuttonProduct(p);
-      const isSoldOut = adminSoldOut || muttonTimeOut;
-      const soldOutLabel = adminSoldOut ? 'Sold Out' : 'Sold Out • Next Day 5 AM';
+      const isMuttonPreBook = !adminSoldOut && muttonSoldOut && isMuttonProduct(p);
+      const isSoldOut = adminSoldOut;
       const delay = Math.min(idx * 35, 350);
 
       return `
@@ -859,10 +858,12 @@
               loading="lazy" decoding="async"
               class="w-full h-40 object-cover bg-slate-100 transition duration-500 ${isSoldOut ? 'grayscale-[45%]' : 'hover:scale-105'}" />
             ${isSoldOut
-              ? `<span class="absolute top-2.5 right-2.5 bg-slate-900/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">${soldOutLabel}</span>`
-              : (isMuttonProduct(p)
-                  ? `<span class="absolute top-2.5 right-2.5 bg-emerald-600/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">Till 4 PM Today</span>`
-                  : '')
+              ? `<span class="absolute top-2.5 right-2.5 bg-slate-900/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">Sold Out</span>`
+              : isMuttonPreBook
+                ? `<span class="absolute top-2.5 right-2.5 bg-amber-600/95 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">Pre-Book • Next Day 5 AM</span>`
+                : (isMuttonProduct(p)
+                    ? `<span class="absolute top-2.5 right-2.5 bg-emerald-600/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">Till 4 PM Today</span>`
+                    : '')
             }
           </div>
           <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2">
@@ -882,7 +883,7 @@
               ${isSoldOut
                 ? `<button disabled class="bg-slate-200 text-slate-500 text-[11px] font-bold px-3 py-1.5 rounded-xl cursor-not-allowed">Sold Out</button>`
                 : qty === 0
-                  ? `<button onclick="addToCart('${p.id}')" class="bg-brand-red hover:bg-brand-dark text-white text-xs font-bold px-3.5 py-1.5 rounded-xl active:scale-95 transition">ADD +</button>`
+                  ? `<button onclick="addToCart('${p.id}')" class="${isMuttonPreBook ? 'bg-amber-600 hover:bg-amber-700' : 'bg-brand-red hover:bg-brand-dark'} text-white text-xs font-bold px-3.5 py-1.5 rounded-xl active:scale-95 transition">${isMuttonPreBook ? 'Pre-Book' : 'ADD +'}</button>`
                   : `<div class="flex items-center space-x-2 bg-slate-100 rounded-xl px-2 py-1">
                        <button onclick="changeQty('${p.id}', -1)" class="font-black text-brand-red px-1">-</button>
                        <span class="text-xs font-bold">${qty}</span>
@@ -911,7 +912,7 @@
       {
         key: 'mutton',
         title: 'Best of Mutton',
-        subtitle: 'Our most tender Salem goat & mutton cuts! (Available till 4 PM)',
+        subtitle: 'Our most tender Salem goat & mutton cuts! (Same-day till 4 PM • Pre-book for tomorrow 5 AM)',
         banner: {
           bg: 'from-slate-900 via-red-950 to-slate-900',
           badge: 'FRESH GOAT CUTS',
@@ -1033,10 +1034,7 @@
         alert(`${prod.name} (${prod.weight}) is currently Sold Out.`);
         return;
       }
-      if (isMuttonProduct(prod) && isMuttonCutoffPassed()) {
-        alert('Mutton is sold out for today (available daily until 4:00 PM). Orders reopen tomorrow at 5:00 AM.');
-        return;
-      }
+    
       const existing = cart.find((i) => i.productId === productId);
       if (existing) existing.quantity += 1;
       else cart.push({ productId: prod.id, name: prod.name, weight: prod.weight, price: prod.price, quantity: 1 });
