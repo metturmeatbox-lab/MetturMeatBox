@@ -406,14 +406,14 @@
       </div>
     </section>
 
-    <!-- Products Grid -->
-    <section id="productsSection">
-      <div class="flex items-center justify-between mb-4">
+   <!-- CATEGORY-WISE PRODUCTS & PROMO BANNERS -->
+    <section id="productsSection" class="space-y-8">
+      <div class="flex items-center justify-between">
         <h3 class="text-base sm:text-lg font-black text-slate-900">Fresh Cuts Today</h3>
         <span id="productCountLabel" class="text-xs text-slate-500 font-semibold">Loading...</span>
       </div>
-      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <div class="col-span-full text-center py-12 text-xs text-slate-400">
+      <div id="productsGrid" class="space-y-10">
+        <div class="text-center py-12 text-xs text-slate-400">
           Loading fresh cuts from Mettur MeatBox...
         </div>
       </div>
@@ -1003,72 +1003,201 @@ let deliveryCircle = null;
       searchTimer = setTimeout(fetchProducts, 250);
     }
 
+    // Helper to build a single product card
+    function buildProductCard(p, idx, muttonSoldOut) {
+      const inCart = cart.find((i) => i.productId === p.id);
+      const qty = inCart ? inCart.quantity : 0;
+      const adminSoldOut = isProductSoldOutInAdmin(p);
+      const muttonTimeOut = muttonSoldOut && isMuttonProduct(p);
+      const isSoldOut = adminSoldOut || muttonTimeOut;
+      const soldOutLabel = adminSoldOut ? 'Sold Out' : 'Sold Out • Next Day 5 AM';
+      const delay = Math.min(idx * 40, 400);
+
+      return `
+        <div style="animation-delay: ${delay}ms"
+          class="card-enter product-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col ${isSoldOut ? 'opacity-80' : ''}">
+          <div class="relative overflow-hidden">
+            <img src="${p.imageUrl || 'https://via.placeholder.com/400x260'}" alt="${p.name}"
+              class="w-full h-40 object-cover bg-slate-100 transition duration-500 ${isSoldOut ? 'grayscale-[45%]' : 'hover:scale-105'}" />
+            ${isSoldOut
+              ? `<span class="absolute top-2.5 right-2.5 bg-slate-900/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">
+                  ${soldOutLabel}
+                </span>`
+              : (isMuttonProduct(p)
+                  ? `<span class="absolute top-2.5 right-2.5 bg-emerald-600/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">
+                      Till 4 PM Today
+                    </span>`
+                  : '')
+            }
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-bold text-sm text-slate-900 leading-snug">${p.name}</h4>
+                ${p.isBestseller ? `<span class="text-[9px] font-black bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full shrink-0">TOP</span>` : ''}
+              </div>
+              ${p.tamilName ? `<p class="text-[11px] text-slate-500 mt-0.5">${p.tamilName}</p>` : ''}
+              <p class="text-[11px] text-slate-400 mt-1">${p.weight}${p.servings ? ' • ' + p.servings : ''}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <div>
+                <span class="font-black text-base text-slate-900">₹${p.price}</span>
+                ${p.originalPrice ? `<span class="text-xs text-slate-400 line-through ml-1">₹${p.originalPrice}</span>` : ''}
+              </div>
+              ${isSoldOut
+                ? `<button disabled class="bg-slate-200 text-slate-500 text-[11px] font-bold px-3 py-1.5 rounded-xl cursor-not-allowed">Sold Out</button>`
+                : qty === 0
+                  ? `<button onclick="addToCart('${p.id}')" class="bg-brand-red hover:bg-brand-dark text-white text-xs font-bold px-3.5 py-1.5 rounded-xl active:scale-95 transition">ADD +</button>`
+                  : `<div class="flex items-center space-x-2 bg-slate-100 rounded-xl px-2 py-1">
+                       <button onclick="changeQty('${p.id}', -1)" class="font-black text-brand-red px-1">-</button>
+                       <span class="text-xs font-bold">${qty}</span>
+                       <button onclick="changeQty('${p.id}', 1)" class="font-black text-brand-red px-1">+</button>
+                     </div>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Category section metadata + Licious-style promo banners
+    const CATEGORY_SECTIONS = [
+      {
+        key: 'chicken',
+        title: 'Best of Chicken',
+        subtitle: 'Farm fresh Nattukozhi & tender broiler cuts!',
+        banner: {
+          bg: 'from-red-950 via-brand-dark to-brand-red',
+          badge: 'COUNTRY CHICKEN SPECIAL',
+          headline: 'NATTUKOZHI & BROILER.',
+          sub: 'Starting at ₹70 • Cleaned & Fresh',
+          cta: 'Shop Chicken',
+          catKey: 'chicken'
+        }
+      },
+      {
+        key: 'mutton',
+        title: 'Best of Mutton',
+        subtitle: 'Our most tender Salem goat & mutton cuts! (Available till 4 PM)',
+        banner: {
+          bg: 'from-slate-900 via-red-950 to-slate-900',
+          badge: 'FRESH GOAT CUTS',
+          headline: 'TENDER MUTTON. EPIC TASTE.',
+          sub: 'Accurate Weight • Daily Till 4:00 PM',
+          cta: 'Shop Mutton',
+          catKey: 'mutton'
+        }
+      },
+      {
+        key: 'fish',
+        title: 'Best of Fish',
+        subtitle: 'Fresh morning catch from Mettur Dam!',
+        banner: {
+          bg: 'from-sky-950 via-sky-900 to-cyan-800',
+          badge: 'MORNING CATCH',
+          headline: 'FRESH METTUR DAM FISH.',
+          sub: 'Descaled, Gutted & Ready to Cook',
+          cta: 'Shop Fish',
+          catKey: 'fish'
+        }
+      },
+      {
+        key: 'eggs',
+        title: 'Farm Fresh Eggs',
+        subtitle: 'Naturally sourced country hen eggs!',
+        banner: {
+          bg: 'from-amber-900 via-amber-800 to-orange-700',
+          badge: 'PROTEIN PACK',
+          headline: 'COUNTRY HEN EGGS.',
+          sub: 'Pack of 6 • Only ₹75',
+          cta: 'Shop Eggs',
+          catKey: 'eggs'
+        }
+      }
+    ];
+
+    function buildPromoBanner(banner) {
+      if (!banner) return '';
+      return `
+        <div class="space-y-2">
+          <div class="relative bg-gradient-to-r ${banner.bg} text-white rounded-2xl px-5 sm:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm overflow-hidden">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-[10px] font-black uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full">
+                ${banner.badge}
+              </span>
+              <span class="text-base sm:text-xl font-black tracking-tight">${banner.headline}</span>
+              <span class="text-xs text-white/85 font-semibold">${banner.sub}</span>
+            </div>
+            <button type="button"
+              onclick="selectCategory('${banner.catKey}', document.querySelectorAll('.cat-btn')[${CATEGORY_SECTIONS.findIndex(s => s.key === banner.catKey) + 1}])"
+              class="shrink-0 w-9 h-9 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-sm transition">
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+          </div>
+          <div class="flex items-center justify-center space-x-1.5">
+            <span class="w-4 h-1 rounded-full bg-slate-400"></span>
+            <span class="w-1.5 h-1 rounded-full bg-slate-200"></span>
+            <span class="w-1.5 h-1 rounded-full bg-slate-200"></span>
+          </div>
+        </div>
+      `;
+    }
+
     function renderProducts(products) {
       const grid = document.getElementById('productsGrid');
       if (!products.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">No products found.</div>`;
+        grid.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">No products found.</div>`;
         return;
       }
 
       const muttonSoldOut = isMuttonCutoffPassed();
 
-      grid.innerHTML = products.map((p, idx) => {
-        const inCart = cart.find((i) => i.productId === p.id);
-        const qty = inCart ? inCart.quantity : 0;
-        const adminSoldOut = isProductSoldOutInAdmin(p);
-        const muttonTimeOut = muttonSoldOut && isMuttonProduct(p);
-        const isSoldOut = adminSoldOut || muttonTimeOut;
-        const soldOutLabel = adminSoldOut ? 'Sold Out' : 'Sold Out • Next Day 5 AM';
-        const delay = Math.min(idx * 40, 400);
+      // If filtering by a specific category or searching, show one clean section
+      if (activeCategory !== 'all' || activeSearch) {
+        const sectionMeta = CATEGORY_SECTIONS.find((s) => s.key === activeCategory);
+        const heading = sectionMeta ? sectionMeta.title : 'Search Results';
+        const sub = sectionMeta ? sectionMeta.subtitle : `${products.length} matching items`;
 
-        return `
-          <div style="animation-delay: ${delay}ms"
-            class="card-enter product-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col ${isSoldOut ? 'opacity-80' : ''}">
-            <div class="relative overflow-hidden">
-              <img src="${p.imageUrl || 'https://via.placeholder.com/400x260'}" alt="${p.name}"
-                class="w-full h-40 object-cover bg-slate-100 transition duration-500 ${isSoldOut ? 'grayscale-[45%]' : 'hover:scale-105'}" />
-              ${isSoldOut
-                ? `<span class="absolute top-2.5 right-2.5 bg-slate-900/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">
-                    ${soldOutLabel}
-                  </span>`
-                : (isMuttonProduct(p)
-                    ? `<span class="absolute top-2.5 right-2.5 bg-emerald-600/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">
-                        Till 4 PM Today
-                      </span>`
-                    : '')
-              }
+        grid.innerHTML = `
+          <div class="space-y-4">
+            ${sectionMeta ? buildPromoBanner(sectionMeta.banner) : ''}
+            <div>
+              <h4 class="text-lg font-black text-slate-900">${heading}</h4>
+              <p class="text-xs text-slate-500">${sub}</p>
             </div>
-            <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2">
-              <div>
-                <div class="flex items-start justify-between gap-2">
-                  <h4 class="font-bold text-sm text-slate-900 leading-snug">${p.name}</h4>
-                  ${p.isBestseller ? `<span class="text-[9px] font-black bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full shrink-0">TOP</span>` : ''}
-                </div>
-                ${p.tamilName ? `<p class="text-[11px] text-slate-500 mt-0.5">${p.tamilName}</p>` : ''}
-                <p class="text-[11px] text-slate-400 mt-1">${p.weight}${p.servings ? ' • ' + p.servings : ''}</p>
-              </div>
-              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                <div>
-                  <span class="font-black text-base text-slate-900">₹${p.price}</span>
-                  ${p.originalPrice ? `<span class="text-xs text-slate-400 line-through ml-1">₹${p.originalPrice}</span>` : ''}
-                </div>
-                ${isSoldOut
-                  ? `<button disabled class="bg-slate-200 text-slate-500 text-[11px] font-bold px-3 py-1.5 rounded-xl cursor-not-allowed">Sold Out</button>`
-                  : qty === 0
-                    ? `<button onclick="addToCart('${p.id}')" class="bg-brand-red hover:bg-brand-dark text-white text-xs font-bold px-3.5 py-1.5 rounded-xl active:scale-95 transition">ADD +</button>`
-                    : `<div class="flex items-center space-x-2 bg-slate-100 rounded-xl px-2 py-1">
-                         <button onclick="changeQty('${p.id}', -1)" class="font-black text-brand-red px-1">-</button>
-                         <span class="text-xs font-bold">${qty}</span>
-                         <button onclick="changeQty('${p.id}', 1)" class="font-black text-brand-red px-1">+</button>
-                       </div>`
-                }
-              </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              ${products.map((p, idx) => buildProductCard(p, idx, muttonSoldOut)).join('')}
             </div>
           </div>
         `;
-      }).join('');
-    }
+        return;
+      }
 
+      // Default "All Items" view: grouped category-wise with promo banners
+      let html = '';
+      CATEGORY_SECTIONS.forEach((sec) => {
+        const catItems = products.filter((p) => (p.category || '').toLowerCase() === sec.key);
+        if (!catItems.length) return;
+
+        html += `
+          <div class="space-y-4">
+            ${buildPromoBanner(sec.banner)}
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <h4 class="text-lg sm:text-xl font-black text-slate-900">${sec.title}</h4>
+                <p class="text-xs text-slate-500">${sec.subtitle}</p>
+              </div>
+              <span class="text-[11px] font-bold text-slate-400 shrink-0">${catItems.length} items</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              ${catItems.map((p, idx) => buildProductCard(p, idx, muttonSoldOut)).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = html || `<div class="text-center py-10 text-xs text-slate-400">No products found.</div>`;
+    }
     // ---------------- CART ----------------
     function animateCartBadge() {
       const badge = document.getElementById('cartCount');
