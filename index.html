@@ -14,65 +14,15 @@
   <!-- Google Maps Places API (Autocomplete) -->
   <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDpqE308N09cJO9jpr8NPJKny4JJoPR_Ns&libraries=places&loading=async" async defer></script>
   <style>
-    /* Keep Google Places dropdown above the checkout modal */
     .pac-container { z-index: 9999 !important; }
-
-    /* Smooth scrolling */
     html { scroll-behavior: smooth; }
 
-    /* Subtle Announcement Ticker */
-    @keyframes tickerScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-    .ticker-track {
-      display: flex;
-      width: max-content;
-      animation: tickerScroll 28s linear infinite;
-    }
-    .ticker-track:hover {
-      animation-play-state: paused;
-    }
-
-    /* Smooth Ken Burns zoom + text reveal for Hero Slider */
-    .hero-slide {
-      opacity: 0;
-      transform: scale(1.04);
-      transition: opacity 0.8s ease, transform 5s ease-out;
-      pointer-events: none;
-    }
-    .hero-slide.active {
-      opacity: 1;
-      transform: scale(1);
-      pointer-events: auto;
-      z-index: 1;
-    }
-    .hero-slide .slide-text > * {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-    .hero-slide.active .slide-text > *:nth-child(1) { opacity: 1; transform: translateY(0); transition-delay: 0.15s; }
-    .hero-slide.active .slide-text > *:nth-child(2) { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }
-    .hero-slide.active .slide-text > *:nth-child(3) { opacity: 1; transform: translateY(0); transition-delay: 0.45s; }
-    .hero-slide.active .slide-text > *:nth-child(4) { opacity: 1; transform: translateY(0); transition-delay: 0.6s; }
-
-    @keyframes slideProgress {
-      from { width: 0%; }
-      to { width: 100%; }
-    }
-    .progress-fill.running {
-      animation: slideProgress 5s linear forwards;
-    }
-
-    /* Card entrance & subtle hover lift */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .card-enter {
-      animation: fadeUp 0.45s ease both;
-    }
+    .card-enter { animation: fadeUp 0.4s ease both; }
+
     .product-card {
       transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
@@ -81,23 +31,22 @@
       box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.12);
     }
 
-    /* Cart badge pop animation */
     @keyframes popBadge {
       0% { transform: scale(1); }
       40% { transform: scale(1.35); }
       100% { transform: scale(1); }
     }
-    .badge-pop {
-      animation: popBadge 0.3s ease;
-    }
+    .badge-pop { animation: popBadge 0.3s ease; }
 
-    /* Modal gentle scale-in */
     @keyframes modalIn {
       from { opacity: 0; transform: scale(0.95) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .modal-panel {
-      animation: modalIn 0.22s ease-out;
+    .modal-panel { animation: modalIn 0.22s ease-out; }
+
+    /* Warm cream hero background matching mockup */
+    .hero-warm-bg {
+      background: linear-gradient(105deg, #fbf4ec 0%, #f6eadc 52%, #efe1d1 100%);
     }
   </style>
   <script>
@@ -105,42 +54,38 @@
       theme: {
         extend: {
           colors: {
-            brand: { red: '#D11243', dark: '#9B0B30', soft: '#FFF1F4' }
+            brand: {
+              red: '#D11243',
+              dark: '#A60D34',
+              soft: '#FFF1F4',
+              navy: '#122238',
+              cream: '#FBF4EC'
+            }
           }
         }
       }
     };
   </script>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="bg-white text-slate-900 min-h-screen flex flex-col">
 
-  <!-- ANNOUNCEMENT TICKER -->
-  <div class="bg-brand-red text-white text-[11px] font-bold py-1.5 overflow-hidden select-none">
-    <div class="ticker-track space-x-10 whitespace-nowrap">
-      <span><i class="fa-solid fa-location-dot mr-1.5"></i>Delivering Exclusively in P.N. Patti, Mettur (636402)</span>
-      <span><i class="fa-solid fa-truck-fast mr-1.5"></i>Free Delivery on Orders Above ₹499</span>
-      <span><i class="fa-solid fa-tag mr-1.5"></i>Use Code <b>20FLAT</b> for ₹50 Off (Orders ₹249+)</span>
-      <span><i class="fa-solid fa-clock mr-1.5"></i>Open Daily: 5:00 AM – 10:00 PM (Mutton till 4:00 PM)</span>
-      <span><i class="fa-solid fa-location-dot mr-1.5"></i>Delivering Exclusively in P.N. Patti, Mettur (636402)</span>
-      <span><i class="fa-solid fa-truck-fast mr-1.5"></i>Free Delivery on Orders Above ₹499</span>
-      <span><i class="fa-solid fa-tag mr-1.5"></i>Use Code <b>20FLAT</b> for ₹50 Off (Orders ₹249+)</span>
-      <span><i class="fa-solid fa-clock mr-1.5"></i>Open Daily: 5:00 AM – 10:00 PM (Mutton till 4:00 PM)</span>
-    </div>
-  </div>
-
-  <!-- TOP HEADER -->
-  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-     <!-- Logo -->
+  <!-- TOP HEADER (MOCKUP STYLE: TWO-ROW CLEAN WHITE) -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <!-- Row 1: Logo + Search + Account + Cart -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <!-- Logo -->
       <a href="./" class="flex items-center space-x-2.5 shrink-0">
         <img
           src="./logo.webp"
           alt="Mettur MeatBox"
-          class="w-11 h-11 rounded-full object-cover bg-white border border-slate-200 shadow-sm hover:scale-105 transition shrink-0"
+          class="w-11 h-11 rounded-full object-cover bg-white border border-slate-200 shadow-xs hover:scale-105 transition shrink-0"
         />
         <div>
-          <h1 class="text-base sm:text-lg font-black leading-none text-slate-900">Mettur MeatBox</h1>
-          <p class="text-[11px] text-slate-500 font-medium">P.N. Patti (636402) Fresh Delivery</p>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight leading-none">
+            <span class="text-brand-navy">METTUR</span>
+            <span class="text-brand-red">MEATBOX</span>
+          </h1>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5">Online Meat &amp; Fish Delivery</p>
         </div>
       </a>
 
@@ -148,272 +93,239 @@
       <div class="hidden md:flex flex-1 max-w-md mx-4">
         <div class="relative w-full">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-          <input id="searchInputDesktop" type="text" placeholder="Search chicken, mutton, fish, முட்டை..."
+          <input id="searchInputDesktop" type="text" placeholder="Search fresh fish, mutton, chicken..."
             oninput="handleSearch(this.value)"
-            class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs font-medium outline-none focus:border-brand-red focus:bg-white transition" />
+            class="w-full bg-white border border-slate-300 rounded-lg pl-9 pr-4 py-2 text-xs font-medium outline-none focus:border-brand-red transition" />
         </div>
       </div>
 
-      <!-- Actions -->
-      <div class="flex items-center space-x-2 sm:space-x-2.5">
-        <button onclick="openMyOrdersModal()"
-          class="hidden sm:flex items-center space-x-1.5 text-xs font-bold text-slate-700 hover:text-brand-red bg-slate-100 hover:bg-brand-soft px-3.5 py-2 rounded-xl transition">
-          <i class="fa-solid fa-box"></i>
-          <span>My Orders</span>
-        </button>
-
+      <!-- Account & Cart Icons -->
+      <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
         <button onclick="openAuthModal()"
-          class="flex items-center space-x-1.5 text-xs font-bold text-slate-700 hover:text-brand-red bg-slate-100 hover:bg-brand-soft px-3.5 py-2 rounded-xl transition">
-          <i class="fa-solid fa-user"></i>
-          <span id="userNavLabel" class="max-w-[120px] truncate">Login / Signup</span>
+          class="flex items-center space-x-1.5 text-xs font-bold text-slate-700 hover:text-brand-red px-2.5 py-2 rounded-lg hover:bg-slate-100 transition">
+          <i class="fa-regular fa-user text-base"></i>
+          <span id="userNavLabel" class="hidden sm:inline max-w-[110px] truncate">Login / Signup</span>
         </button>
 
         <button onclick="openCartDrawer()"
-          class="relative flex items-center space-x-2 bg-brand-red hover:bg-brand-dark text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition">
-          <i class="fa-solid fa-cart-shopping"></i>
-          <span id="cartSubtotal">₹0</span>
-          <span id="cartCount" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-black flex items-center justify-center">0</span>
+          class="relative flex items-center space-x-1.5 text-slate-800 hover:text-brand-red px-2.5 py-2 rounded-lg hover:bg-slate-100 transition">
+          <i class="fa-solid fa-cart-shopping text-base"></i>
+          <span id="cartSubtotal" class="hidden sm:inline text-xs font-black">₹0</span>
+          <span id="cartCount" class="absolute -top-0.5 -right-0.5 w-4.5 h-4.5 min-w-[18px] h-[18px] rounded-full bg-brand-red text-white text-[10px] font-black flex items-center justify-center">0</span>
         </button>
       </div>
     </div>
 
-    <!-- Search Bar (Mobile) -->
-    <div class="md:hidden px-4 pb-3">
+    <!-- Row 2: Navigation Bar + Location + Call Button -->
+    <div class="hidden md:block border-t border-slate-100 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-11">
+        <nav class="flex items-center space-x-6 text-xs font-semibold text-slate-700">
+          <a href="./" class="text-brand-red border-b-2 border-brand-red h-11 flex items-center">Home</a>
+          <button type="button" onclick="navJump('all')" class="hover:text-brand-red transition h-11 flex items-center">Shop</button>
+          <button type="button" onclick="navJump('fish')" class="hover:text-brand-red transition h-11 flex items-center">Fish</button>
+          <button type="button" onclick="navJump('mutton')" class="hover:text-brand-red transition h-11 flex items-center">Mutton</button>
+          <button type="button" onclick="navJump('chicken')" class="hover:text-brand-red transition h-11 flex items-center">Chicken</button>
+          <button type="button" onclick="navJump('eggs')" class="hover:text-brand-red transition h-11 flex items-center">Eggs</button>
+          <button type="button" onclick="openMyOrdersModal()" class="hover:text-brand-red transition h-11 flex items-center">Track Order</button>
+          <a href="#helplineSection" class="hover:text-brand-red transition h-11 flex items-center">About Us</a>
+        </nav>
+
+        <div class="flex items-center space-x-4">
+          <span class="text-xs font-semibold text-slate-600 flex items-center">
+            <i class="fa-solid fa-location-dot text-slate-400 mr-1.5"></i>
+            P.N. Patti &amp; 5 km Area
+          </span>
+          <a href="tel:9486189176"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-md flex items-center space-x-1.5 shadow-xs transition">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>Call to Order: +91 94861 89176</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Search + Quick Actions -->
+    <div class="md:hidden px-4 pb-3 space-y-2">
       <div class="relative w-full">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-        <input id="searchInputMobile" type="text" placeholder="Search chicken, mutton, fish..."
+        <input id="searchInputMobile" type="text" placeholder="Search fresh fish, mutton, chicken..."
           oninput="handleSearch(this.value)"
-          class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs font-medium outline-none focus:border-brand-red focus:bg-white transition" />
+          class="w-full bg-slate-50 border border-slate-300 rounded-lg pl-9 pr-4 py-2 text-xs font-medium outline-none focus:border-brand-red focus:bg-white transition" />
+      </div>
+      <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+        <button onclick="openMyOrdersModal()" class="text-slate-700 hover:text-brand-red">
+          <i class="fa-solid fa-box mr-1"></i>Track Order
+        </button>
+        <a href="tel:9486189176" class="text-emerald-700 flex items-center">
+          <i class="fa-brands fa-whatsapp mr-1 text-sm"></i>+91 94861 89176
+        </a>
       </div>
     </div>
   </header>
 
+  <!-- HERO BANNER (WARM CREAM SPLIT LAYOUT MATCHING MOCKUP) -->
+  <section class="hero-warm-bg border-b border-amber-100/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Content -->
+      <div class="lg:col-span-6 space-y-5">
+        <h2 class="text-2xl sm:text-4xl lg:text-[40px] font-black text-brand-navy leading-[1.12] tracking-tight">
+          FRESH FISH, MUTTON &amp; CHICKEN DELIVERED TO YOUR DOORSTEP IN METTUR
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed max-w-lg">
+          100% Fresh &bull; Hygienically Cleaned &amp; Packed &bull; Fast Home Delivery from Mettur Dam &amp; Local Farms (P.N. Patti, 636402)
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button onclick="document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' })"
+            class="bg-brand-red hover:bg-brand-dark text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-lg shadow-sm active:scale-95 transition">
+            Order Now
+          </button>
+          <button onclick="document.getElementById('categorySection')?.scrollIntoView({ behavior: 'smooth' })"
+            class="bg-transparent hover:bg-white/60 text-brand-navy border border-slate-400 text-xs sm:text-sm font-bold px-6 py-2.5 rounded-lg transition">
+            Explore Categories
+          </button>
+        </div>
+
+        <!-- Inline Trust Badges -->
+        <div class="grid grid-cols-3 gap-3 pt-4 border-t border-amber-900/10 max-w-lg">
+          <div class="flex items-start space-x-2">
+            <i class="fa-solid fa-star text-amber-500 text-sm mt-0.5"></i>
+            <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">Mettur's Most</b>Trusted Meat Store</p>
+          </div>
+          <div class="flex items-start space-x-2">
+            <i class="fa-solid fa-truck-fast text-brand-red text-sm mt-0.5"></i>
+            <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">Free Delivery</b>on orders above ₹499</p>
+          </div>
+          <div class="flex items-start space-x-2">
+            <i class="fa-solid fa-circle-check text-emerald-600 text-sm mt-0.5"></i>
+            <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">100% Fresh</b>&amp; Hygienically Cut</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Hero Visual -->
+      <div class="lg:col-span-6 relative">
+        <div class="rounded-3xl overflow-hidden shadow-lg border-4 border-white bg-white">
+          <img
+            src="https://lumenfabriccare.atlasgeotech.com/1798362242275.webp"
+            onerror="this.src='https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=80'"
+            alt="Mettur MeatBox Fresh Cuts"
+            class="w-full h-64 sm:h-80 lg:h-[340px] object-cover"
+          />
+        </div>
+        <!-- Coupon Floating Tag -->
+        <div class="hidden sm:flex items-center space-x-2 bg-white border border-slate-200 shadow-md rounded-xl px-3.5 py-2 absolute -bottom-4 left-4">
+          <span class="bg-brand-soft text-brand-red text-[10px] font-black px-2 py-0.5 rounded-md">OFFER</span>
+          <span class="text-xs font-bold text-slate-800">Use code <b class="text-brand-red">20FLAT</b> for ₹50 Off (₹249+)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- MAIN CONTENT -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-8">
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1 space-y-10">
 
-    <!-- HERO SLIDESHOW (IMAGES + VIDEO + ANIMATED TEXT) -->
-    <section id="heroSlider"
-      class="relative w-full h-[360px] sm:h-[460px] lg:h-[520px] rounded-3xl overflow-hidden shadow-xl bg-slate-900 select-none group">
-
-      <!-- SLIDE 1: Image (Chicken) -->
-      <div class="hero-slide active absolute inset-0 w-full h-full">
-        <img src="https://lumenfabriccare.atlasgeotech.com/1798362242275.png?auto=format&fit=crop&w=1400&q=80"
-          alt="Fresh Chicken" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
-        <div class="slide-text absolute inset-0 flex flex-col justify-center p-6 sm:p-12 max-w-xl text-white space-y-3">
-          <span class="w-fit text-[10px] font-black uppercase tracking-wider bg-brand-red px-3 py-1 rounded-full shadow-sm">
-            Fresh • Never Frozen
-          </span>
-          <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight drop-shadow">Farm Fresh Chicken Cuts</h2>
-          <p class="text-xs sm:text-sm text-white/90">Cleaned, hygienic & delivered fresh in P.N. Patti (636402).</p>
-          <div class="pt-1">
-            <button onclick="document.querySelectorAll('.cat-btn')[1]?.click(); document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' });"
-              class="bg-white text-brand-red hover:bg-red-50 text-xs font-bold px-5 py-2.5 rounded-xl shadow-md hover:scale-105 active:scale-95 transition">
-              Shop Chicken <i class="fa-solid fa-arrow-right ml-1"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SLIDE 2: Video (Cutting / Cooking Promo) -->
-      <div class="hero-slide absolute inset-0 w-full h-full">
-        <video class="w-full h-full object-cover" muted loop playsinline autoplay preload="metadata"
-          poster="https://lumenfabriccare.atlasgeotech.com/1798379064937.png?auto=format&fit=crop&w=1400&q=80">
-          <source src="https://assets.mixkit.co/videos/preview/mixkit-chef-cutting-raw-meat-on-a-wooden-board-42874-large.mp4" type="video/mp4" />
-        </video>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
-        <div class="slide-text absolute inset-0 flex flex-col justify-center p-6 sm:p-12 max-w-xl text-white space-y-3">
-          <span class="w-fit text-[10px] font-black uppercase tracking-wider bg-amber-500 text-slate-900 px-3 py-1 rounded-full shadow-sm">
-            <i class="fa-solid fa-play mr-1"></i> Custom Cut to Order
-          </span>
-          <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight drop-shadow">Hygienic Cutting, Every Time</h2>
-          <p class="text-xs sm:text-sm text-white/90">Cut fresh only after you order. Use code <b>20FLAT</b> for ₹50 off.</p>
-          <div class="pt-1">
-            <button onclick="openCartDrawer()"
-              class="bg-brand-red hover:bg-brand-dark text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-md hover:scale-105 active:scale-95 transition">
-              View Cart <i class="fa-solid fa-cart-shopping ml-1"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SLIDE 3: Image (Mutton) -->
-      <div class="hero-slide absolute inset-0 w-full h-full">
-        <img src="https://lumenfabriccare.atlasgeotech.com/1798360721090.png?auto=format&fit=crop&w=1400&q=80"
-          alt="Tender Goat Mutton" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
-        <div class="slide-text absolute inset-0 flex flex-col justify-center p-6 sm:p-12 max-w-xl text-white space-y-3">
-          <span class="w-fit text-[10px] font-black uppercase tracking-wider bg-emerald-500 px-3 py-1 rounded-full shadow-sm">
-            Daily Until 4:00 PM
-          </span>
-          <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight drop-shadow">Tender Goat & Mutton</h2>
-          <p class="text-xs sm:text-sm text-white/90">Accurate weight & soft curry cuts ready for your kitchen.</p>
-          <div class="pt-1">
-            <button onclick="document.querySelectorAll('.cat-btn')[2]?.click(); document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' });"
-              class="bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold px-5 py-2.5 rounded-xl shadow-md hover:scale-105 active:scale-95 transition">
-              Shop Mutton <i class="fa-solid fa-arrow-right ml-1"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SLIDE 4: Image (Mettur Dam Fish) -->
-      <div class="hero-slide absolute inset-0 w-full h-full">
-        <img src="https://lumenfabriccare.atlasgeotech.com/1798360340181.png?auto=format&fit=crop&w=1400&q=80"
-          alt="Fresh Mettur Fish" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
-        <div class="slide-text absolute inset-0 flex flex-col justify-center p-6 sm:p-12 max-w-xl text-white space-y-3">
-          <span class="w-fit text-[10px] font-black uppercase tracking-wider bg-sky-500 px-3 py-1 rounded-full shadow-sm">
-            Daily Morning Catch
-          </span>
-          <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight drop-shadow">Fresh Mettur Dam Fish</h2>
-          <p class="text-xs sm:text-sm text-white/90">Descaled, gutted & packed clean with zero chemicals.</p>
-          <div class="pt-1">
-            <button onclick="document.querySelectorAll('.cat-btn')[3]?.click(); document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' });"
-              class="bg-white text-sky-700 hover:bg-sky-50 text-xs font-bold px-5 py-2.5 rounded-xl shadow-md hover:scale-105 active:scale-95 transition">
-              Shop Fish <i class="fa-solid fa-arrow-right ml-1"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SLIDE 5: Image (Fast Delivery & Eggs) -->
-      <div class="hero-slide absolute inset-0 w-full h-full">
-        <img src="https://lumenfabriccare.atlasgeotech.com/1798379102603.png?auto=format&fit=crop&w=1400&q=80"
-          alt="Farm Eggs & Delivery" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
-        <div class="slide-text absolute inset-0 flex flex-col justify-center p-6 sm:p-12 max-w-xl text-white space-y-3">
-          <span class="w-fit text-[10px] font-black uppercase tracking-wider bg-brand-red px-3 py-1 rounded-full shadow-sm">
-            Open 5:00 AM – 10:00 PM
-          </span>
-          <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight drop-shadow">Free Delivery Above ₹499</h2>
-          <p class="text-xs sm:text-sm text-white/90">Choose 1-hour slots all day exclusively in P.N. Patti (636402).</p>
-          <div class="pt-1">
-            <button onclick="openMyOrdersModal()"
-              class="bg-white text-brand-red hover:bg-red-50 text-xs font-bold px-5 py-2.5 rounded-xl shadow-md hover:scale-105 active:scale-95 transition">
-              Track My Orders <i class="fa-solid fa-box ml-1"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Left / Right Arrows -->
-      <button type="button" onclick="prevSlide()" aria-label="Previous slide"
-        class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/40 hover:bg-black/75 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-        <i class="fa-solid fa-chevron-left text-xs"></i>
-      </button>
-      <button type="button" onclick="nextSlide()" aria-label="Next slide"
-        class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/40 hover:bg-black/75 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-        <i class="fa-solid fa-chevron-right text-xs"></i>
-      </button>
-
-      <!-- Bottom Dots -->
-      <div id="heroDots" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center space-x-2"></div>
-
-      <!-- Animated Progress Bar -->
-      <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/20 z-10">
-        <div id="heroProgress" class="progress-fill h-full bg-brand-red"></div>
-      </div>
-    </section>
-
-    <!-- TRUST HIGHLIGHTS -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center space-x-3 shadow-xs hover:shadow-sm transition">
-        <div class="w-10 h-10 rounded-xl bg-red-50 text-brand-red flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <div>
-          <p class="text-xs font-black text-slate-900">100% Hygienic</p>
-          <p class="text-[10px] text-slate-500">Freshly cleaned & packed</p>
-        </div>
-      </div>
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center space-x-3 shadow-xs hover:shadow-sm transition">
-        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-bolt"></i>
-        </div>
-        <div>
-          <p class="text-xs font-black text-slate-900">Express Delivery</p>
-          <p class="text-[10px] text-slate-500">45–60 min in P.N. Patti</p>
-        </div>
-      </div>
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center space-x-3 shadow-xs hover:shadow-sm transition">
-        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-scale-balanced"></i>
-        </div>
-        <div>
-          <p class="text-xs font-black text-slate-900">Accurate Weight</p>
-          <p class="text-[10px] text-slate-500">Net weight guaranteed</p>
-        </div>
-      </div>
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center space-x-3 shadow-xs hover:shadow-sm transition">
-        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-snowflake"></i>
-        </div>
-        <div>
-          <p class="text-xs font-black text-slate-900">Never Frozen</p>
-          <p class="text-[10px] text-slate-500">Cut only after you order</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- CATEGORY CARDS (FULL-SIZE IMAGE WITH TEXT OVERLAY) -->
-    <section class="space-y-3">
+    <!-- 4-CARD CATEGORY ROW (CLEAN WHITE + "SHOP NOW" BUTTON MATCHING MOCKUP) -->
+    <section id="categorySection" class="space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base sm:text-lg font-black text-slate-900">Shop by Category</h3>
-        <span class="text-[11px] font-semibold text-slate-500">Tap to filter</span>
+        <h3 class="text-lg sm:text-xl font-black text-brand-navy">Shop by Category</h3>
+        <button type="button" onclick="selectCategory('all', null)"
+          class="cat-btn active-cat text-xs font-bold text-brand-red hover:underline">
+          View All Items
+        </button>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <!-- All Items -->
-        <button type="button" onclick="selectCategory('all', this)"
-          class="cat-btn active-cat group relative h-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-brand-red ring-2 ring-brand-red/30 shadow-md transition">
-          <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80"
-            alt="All Items" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-          <span class="absolute bottom-3 left-3 right-3 text-left text-sm font-black text-white drop-shadow">All Items</span>
-        </button>
 
-        <!-- Chicken -->
-        <button type="button" onclick="selectCategory('chicken', this)"
-          class="cat-btn group relative h-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-transparent hover:border-brand-red/60 shadow-sm transition">
-          <img src="https://lumenfabriccare.atlasgeotech.com/1798379086345.webp?auto=format&fit=crop&w=500&q=80"
-            alt="Chicken" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-          <span class="absolute bottom-3 left-3 right-3 text-left text-sm font-black text-white drop-shadow">Chicken</span>
-        </button>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Fish -->
+        <div onclick="selectCategory('fish', this)"
+          class="cat-btn cursor-pointer group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition">
+          <div class="overflow-hidden bg-slate-100">
+            <img src="https://lumenfabriccare.atlasgeotech.com/1798367728379.webp"
+              loading="lazy" decoding="async" alt="Fresh Fish & Seafood"
+              class="w-full h-36 sm:h-40 object-cover group-hover:scale-105 transition duration-500" />
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">Fresh Fish &amp; Seafood</span>
+            <span class="text-[11px] font-bold text-slate-700 border border-slate-300 group-hover:bg-brand-red group-hover:text-white group-hover:border-brand-red px-2.5 py-1 rounded-md shrink-0 transition">
+              Shop Now
+            </span>
+          </div>
+        </div>
 
         <!-- Mutton -->
-        <button type="button" onclick="selectCategory('mutton', this)"
-          class="cat-btn group relative h-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-transparent hover:border-brand-red/60 shadow-sm transition">
-          <img src="https://lumenfabriccare.atlasgeotech.com/1798379069919.webp?auto=format&fit=crop&w=600&q=90"
-            alt="Mutton" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-          <span class="absolute bottom-3 left-3 right-3 text-left text-sm font-black text-white drop-shadow">Mutton</span>
-        </button>
+        <div onclick="selectCategory('mutton', this)"
+          class="cat-btn cursor-pointer group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition">
+          <div class="overflow-hidden bg-slate-100">
+            <img src="https://lumenfabriccare.atlasgeotech.com/1798379069919.webp"
+              loading="lazy" decoding="async" alt="Tender Mutton"
+              class="w-full h-36 sm:h-40 object-cover group-hover:scale-105 transition duration-500" />
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">Tender Mutton</span>
+            <span class="text-[11px] font-bold text-slate-700 border border-slate-300 group-hover:bg-brand-red group-hover:text-white group-hover:border-brand-red px-2.5 py-1 rounded-md shrink-0 transition">
+              Shop Now
+            </span>
+          </div>
+        </div>
 
-        <!-- Fish -->
-        <button type="button" onclick="selectCategory('fish', this)"
-          class="cat-btn group relative h-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-transparent hover:border-brand-red/60 shadow-sm transition">
-          <img src="https://lumenfabriccare.atlasgeotech.com/1798367728379.webp?auto=format&fit=crop&w=600&q=90"
-            alt="Fish" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-          <span class="absolute bottom-3 left-3 right-3 text-left text-sm font-black text-white drop-shadow">Fish</span>
-        </button>
+        <!-- Chicken -->
+        <div onclick="selectCategory('chicken', this)"
+          class="cat-btn cursor-pointer group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition">
+          <div class="overflow-hidden bg-slate-100">
+            <img src="https://lumenfabriccare.atlasgeotech.com/1798379086345.webp"
+              loading="lazy" decoding="async" alt="Farm Fresh Chicken"
+              class="w-full h-36 sm:h-40 object-cover group-hover:scale-105 transition duration-500" />
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">Farm Fresh Chicken</span>
+            <span class="text-[11px] font-bold text-slate-700 border border-slate-300 group-hover:bg-brand-red group-hover:text-white group-hover:border-brand-red px-2.5 py-1 rounded-md shrink-0 transition">
+              Shop Now
+            </span>
+          </div>
+        </div>
 
         <!-- Eggs -->
-        <button type="button" onclick="selectCategory('eggs', this)"
-          class="cat-btn group relative h-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-transparent hover:border-brand-red/60 shadow-sm transition col-span-2 sm:col-span-1">
-          <img src="https://lumenfabriccare.atlasgeotech.com/1798379102603.webp?auto=format&fit=crop&w=500&q=80"
-            alt="Eggs" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-          <span class="absolute bottom-3 left-3 right-3 text-left text-sm font-black text-white drop-shadow">Eggs</span>
-        </button>
+        <div onclick="selectCategory('eggs', this)"
+          class="cat-btn cursor-pointer group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition">
+          <div class="overflow-hidden bg-slate-100">
+            <img src="https://lumenfabriccare.atlasgeotech.com/1798379102603.webp"
+              loading="lazy" decoding="async" alt="Farm Fresh Eggs"
+              class="w-full h-36 sm:h-40 object-cover group-hover:scale-105 transition duration-500" />
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">Farm Fresh Eggs</span>
+            <span class="text-[11px] font-bold text-slate-700 border border-slate-300 group-hover:bg-brand-red group-hover:text-white group-hover:border-brand-red px-2.5 py-1 rounded-md shrink-0 transition">
+              Shop Now
+            </span>
+          </div>
+        </div>
       </div>
     </section>
 
-   <!-- CATEGORY-WISE PRODUCTS & PROMO BANNERS -->
+    <!-- THIN TRUST STRIP (MATCHING MOCKUP BOTTOM BAR) -->
+    <section class="border-y border-slate-200 py-4 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-bold text-slate-700">
+      <div class="flex items-center justify-center space-x-2.5">
+        <i class="fa-solid fa-truck-fast text-brand-red text-base"></i>
+        <span>Direct from Mettur Dam</span>
+      </div>
+      <div class="flex items-center justify-center space-x-2.5">
+        <i class="fa-solid fa-shield-halved text-brand-red text-base"></i>
+        <span>Clean &amp; Hygienic Packing</span>
+      </div>
+      <div class="flex items-center justify-center space-x-2.5">
+        <i class="fa-solid fa-bolt text-brand-red text-base"></i>
+        <span>45–60 Min Express Delivery</span>
+      </div>
+      <div class="flex items-center justify-center space-x-2.5">
+        <i class="fa-solid fa-leaf text-brand-red text-base"></i>
+        <span>No Preservatives</span>
+      </div>
+    </section>
+
+    <!-- CATEGORY-WISE PRODUCTS & PROMO BANNERS -->
     <section id="productsSection" class="space-y-8">
       <div class="flex items-center justify-between">
-        <h3 class="text-base sm:text-lg font-black text-slate-900">Fresh Cuts Today</h3>
+        <h3 class="text-lg sm:text-xl font-black text-brand-navy">Fresh Cuts Today</h3>
         <span id="productCountLabel" class="text-xs text-slate-500 font-semibold">Loading...</span>
       </div>
       <div id="productsGrid" class="space-y-10">
@@ -424,13 +336,13 @@
     </section>
 
     <!-- CUSTOMER REVIEWS SECTION -->
-    <section id="reviewsSection" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
+    <section id="reviewsSection" class="bg-slate-50 rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 class="text-lg sm:text-xl font-black text-slate-900">Customer Reviews</h3>
-          <p class="text-xs text-slate-500 mt-0.5">What families in P.N. Patti & Mettur say about Mettur MeatBox</p>
+          <h3 class="text-lg sm:text-xl font-black text-brand-navy">Customer Reviews</h3>
+          <p class="text-xs text-slate-500 mt-0.5">What families in P.N. Patti &amp; Mettur say about Mettur MeatBox</p>
         </div>
-        <div class="flex items-center space-x-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2 shrink-0">
+        <div class="flex items-center space-x-3 bg-white border border-amber-200 rounded-2xl px-4 py-2 shrink-0">
           <span id="avgRatingValue" class="text-2xl font-black text-amber-600">5.0</span>
           <div>
             <div class="text-amber-500 text-xs">
@@ -445,11 +357,9 @@
         </div>
       </div>
 
-      <!-- Reviews Grid -->
       <div id="reviewsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
-      <!-- Write a Review Form -->
-      <form id="reviewForm" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+      <form id="reviewForm" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h4 class="text-xs font-black text-slate-800 uppercase tracking-wide">Write a Review</h4>
           <div class="flex items-center space-x-1" id="starPicker">
@@ -476,10 +386,10 @@
     </section>
 
     <!-- HELPLINE & CONTACT BANNER -->
-    <section id="helplineSection" class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md">
+    <section id="helplineSection" class="bg-brand-navy text-white rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md">
       <div class="space-y-1">
         <span class="inline-block text-[10px] font-black uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">
-          Need Help? • 5:00 AM – 10:00 PM
+          Need Help? &bull; 5:00 AM – 10:00 PM
         </span>
         <h3 class="text-lg sm:text-xl font-black">Mettur MeatBox Customer Helpline</h3>
         <p class="text-xs text-slate-300">Questions about your order, bulk orders, or custom cuts? Reach us directly.</p>
@@ -500,7 +410,7 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+  <footer class="bg-slate-50 border-t border-slate-200 py-5 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <span>© 2026 <b>Mettur MeatBox</b> — P.N. Patti, Mettur (636402), Salem District</span>
       <div class="flex flex-wrap items-center justify-center gap-4">
@@ -559,14 +469,13 @@
     <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px]" onclick="closeCheckoutModal()"></div>
     <div class="modal-panel relative w-full max-w-lg bg-white rounded-3xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black">Delivery Address & Slot</h3>
+        <h3 class="text-base font-black">Delivery Address &amp; Slot</h3>
         <button onclick="closeCheckoutModal()" class="text-slate-400 hover:text-slate-700">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
       <form id="checkoutForm" class="space-y-3">
-        <!-- GPS Button Bar -->
         <div class="bg-brand-soft border border-red-100 rounded-2xl p-3 flex items-center justify-between gap-2">
           <div>
             <p class="text-xs font-bold text-slate-800">Pin Exact Delivery Location</p>
@@ -578,14 +487,12 @@
           </button>
         </div>
 
-        <!-- Google Places Auto-Search -->
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
           <input id="mapSearchInput" type="text" placeholder="Search street, landmark, area in P.N. Patti..."
             class="w-full border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-xs outline-none focus:border-brand-red bg-white" />
         </div>
 
-        <!-- Interactive Draggable Map -->
         <div class="space-y-1.5">
           <div id="checkoutMap" class="w-full h-56 rounded-2xl border border-slate-300 z-0 overflow-hidden bg-slate-100"></div>
           <div class="flex items-center justify-between text-[10px] text-slate-500">
@@ -616,7 +523,6 @@
           </div>
         </div>
 
-        <!-- SERVICE AREA CHECK: P.N. PATTI (636402) ONLY -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Area *</label>
@@ -692,7 +598,7 @@
     </div>
   </div>
 
-  <!-- AUTH MODAL (GOOGLE SIGN-IN + MOBILE/PASSWORD) -->
+  <!-- AUTH MODAL -->
   <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px]" onclick="closeAuthModal()"></div>
     <div class="modal-panel relative w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 space-y-4">
@@ -759,13 +665,13 @@
     </div>
   </div>
 
-  <!-- MY ORDERS MODAL (WITH BUILT-IN LIVE ORDER TRACKER + 1-HOUR CANCEL) -->
+  <!-- MY ORDERS MODAL -->
   <div id="myOrdersModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px]" onclick="closeMyOrdersModal()"></div>
     <div class="modal-panel relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-6 max-h-[90vh] flex flex-col space-y-4">
       <div class="flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base sm:text-lg font-black text-slate-900">My Orders & Live Tracker</h3>
+          <h3 class="text-base sm:text-lg font-black text-slate-900">My Orders &amp; Live Tracker</h3>
           <p class="text-[11px] text-slate-500">Track every order live or cancel within 1 hour of placing</p>
         </div>
         <button onclick="closeMyOrdersModal()" class="text-slate-400 hover:text-slate-700 text-lg">
@@ -773,7 +679,6 @@
         </button>
       </div>
 
-      <!-- Filter Tabs -->
       <div class="flex items-center space-x-2 shrink-0 overflow-x-auto pb-1">
         <button onclick="filterMyOrders('all', this)" class="mo-tab bg-brand-red text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shrink-0">All</button>
         <button onclick="filterMyOrders('active', this)" class="mo-tab bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-1.5 rounded-xl shrink-0">Active</button>
@@ -781,7 +686,6 @@
         <button onclick="filterMyOrders('cancelled', this)" class="mo-tab bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-1.5 rounded-xl shrink-0">Cancelled</button>
       </div>
 
-      <!-- Orders List -->
       <div id="myOrdersList" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
     </div>
   </div>
@@ -799,28 +703,24 @@
     let authMode = 'login';
 
     const HUB_CENTER = { lat: 11.804042, lng: 77.832448 };
-const MAX_DELIVERY_KM = 5;
+    const MAX_DELIVERY_KM = 5;
 
-function getDistanceKm(lat1, lng1, lat2, lng2) {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLng = ((lng2 - lng1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
+    function getDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLng = ((lng2 - lng1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
 
-let deliveryCircle = null;
-
-    // Mutton daily cutoff: available until 4:00 PM (16:00)
+    let deliveryCircle = null;
     const MUTTON_CUTOFF_HOUR = 16;
 
-    function isMuttonCutoffPassed() {
-      return new Date().getHours() >= MUTTON_CUTOFF_HOUR;
-    }
+    function isMuttonCutoffPassed() { return new Date().getHours() >= MUTTON_CUTOFF_HOUR; }
 
     function isMuttonProduct(p) {
       const cat = (p?.category || '').toLowerCase();
@@ -828,7 +728,6 @@ let deliveryCircle = null;
       return cat === 'mutton' || name.includes('mutton') || name.includes('goat');
     }
 
-    // Check if product is marked Sold Out in Admin Panel / database
     function isProductSoldOutInAdmin(p) {
       return (
         p.inStock === false ||
@@ -848,7 +747,6 @@ let deliveryCircle = null;
 
     let myOrdersData = [];
     let myOrdersFilter = 'all';
-
     let mapInstance = null;
     let mapMarker = null;
     let currentTileLayer = null;
@@ -886,71 +784,10 @@ let deliveryCircle = null;
       populateDeliverySlots();
     });
 
-    // ---------------- HERO SLIDESHOW ----------------
-    const heroSlides = document.querySelectorAll('#heroSlider .hero-slide');
-    const heroDotsWrap = document.getElementById('heroDots');
-    const heroProgress = document.getElementById('heroProgress');
-    let currentSlideIdx = 0;
-    let slideTimer = null;
-    const SLIDE_DURATION = 5000;
-
-    function buildHeroDots() {
-      if (!heroDotsWrap) return;
-      heroDotsWrap.innerHTML = Array.from(heroSlides, (_, i) =>
-        `<button type="button" onclick="goToSlide(${i})" aria-label="Slide ${i + 1}"
-          class="hero-dot h-2 rounded-full transition-all duration-300 ${i === 0 ? 'w-6 bg-white' : 'w-2 bg-white/50'}"></button>`
-      ).join('');
-    }
-
-    function showSlide(index) {
-      if (!heroSlides.length) return;
-      currentSlideIdx = (index + heroSlides.length) % heroSlides.length;
-
-      heroSlides.forEach((slide, i) => {
-        const isActive = i === currentSlideIdx;
-        slide.classList.toggle('active', isActive);
-
-        const vid = slide.querySelector('video');
-        if (vid) {
-          if (isActive) {
-            vid.currentTime = 0;
-            vid.play().catch(() => {});
-          } else {
-            vid.pause();
-          }
-        }
-      });
-
-      document.querySelectorAll('#heroDots .hero-dot').forEach((dot, i) => {
-        dot.className = `hero-dot h-2 rounded-full transition-all duration-300 ${i === currentSlideIdx ? 'w-6 bg-white' : 'w-2 bg-white/50'}`;
-      });
-
-      if (heroProgress) {
-        heroProgress.classList.remove('running');
-        void heroProgress.offsetWidth;
-        heroProgress.classList.add('running');
-      }
-
-      clearTimeout(slideTimer);
-      slideTimer = setTimeout(() => showSlide(currentSlideIdx + 1), SLIDE_DURATION);
-    }
-
-    function goToSlide(i) { showSlide(i); }
-    function nextSlide() { showSlide(currentSlideIdx + 1); }
-    function prevSlide() { showSlide(currentSlideIdx - 1); }
-
-    const sliderEl = document.getElementById('heroSlider');
-    if (sliderEl && heroSlides.length) {
-      let touchStartX = 0;
-      sliderEl.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-      sliderEl.addEventListener('touchend', (e) => {
-        const diff = e.changedTouches[0].screenX - touchStartX;
-        if (diff > 50) prevSlide();
-        else if (diff < -50) nextSlide();
-      }, { passive: true });
-
-      buildHeroDots();
-      showSlide(0);
+    function navJump(cat) {
+      activeCategory = cat;
+      fetchProducts();
+      document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' });
     }
 
     // ---------------- AUTH SESSION ----------------
@@ -984,21 +821,20 @@ let deliveryCircle = null;
         renderProducts(products);
       } catch (err) {
         document.getElementById('productsGrid').innerHTML =
-          `<div class="col-span-full text-center py-8 text-xs text-brand-red font-bold">Failed to load products: ${err.message}</div>`;
+          `<div class="text-center py-8 text-xs text-brand-red font-bold">Failed to load products: ${err.message}</div>`;
       }
     }
 
-    function selectCategory(cat, btn) {
+    function selectCategory(cat, el) {
       activeCategory = cat;
-      document.querySelectorAll('.cat-btn').forEach((b) => {
-        b.classList.remove('active-cat', 'border-brand-red', 'ring-2', 'ring-brand-red/30', 'shadow-md');
-        b.classList.add('border-transparent', 'shadow-sm');
+      document.querySelectorAll('#categorySection .cat-btn').forEach((b) => {
+        b.classList.remove('border-brand-red', 'ring-2', 'ring-brand-red/30');
       });
-      if (btn) {
-        btn.classList.remove('border-transparent', 'shadow-sm');
-        btn.classList.add('active-cat', 'border-brand-red', 'ring-2', 'ring-brand-red/30', 'shadow-md');
+      if (el && el.tagName === 'DIV') {
+        el.classList.add('border-brand-red', 'ring-2', 'ring-brand-red/30');
       }
       fetchProducts();
+      document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' });
     }
 
     function handleSearch(val) {
@@ -1007,7 +843,6 @@ let deliveryCircle = null;
       searchTimer = setTimeout(fetchProducts, 250);
     }
 
-    // Helper to build a single product card
     function buildProductCard(p, idx, muttonSoldOut) {
       const inCart = cart.find((i) => i.productId === p.id);
       const qty = inCart ? inCart.quantity : 0;
@@ -1015,24 +850,19 @@ let deliveryCircle = null;
       const muttonTimeOut = muttonSoldOut && isMuttonProduct(p);
       const isSoldOut = adminSoldOut || muttonTimeOut;
       const soldOutLabel = adminSoldOut ? 'Sold Out' : 'Sold Out • Next Day 5 AM';
-      const delay = Math.min(idx * 40, 400);
+      const delay = Math.min(idx * 35, 350);
 
       return `
         <div style="animation-delay: ${delay}ms"
           class="card-enter product-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col ${isSoldOut ? 'opacity-80' : ''}">
           <div class="relative overflow-hidden">
             <img src="${p.imageUrl || 'https://via.placeholder.com/400x260'}" alt="${p.name}"
-              loading="lazy"
-              decoding="async"
+              loading="lazy" decoding="async"
               class="w-full h-40 object-cover bg-slate-100 transition duration-500 ${isSoldOut ? 'grayscale-[45%]' : 'hover:scale-105'}" />
             ${isSoldOut
-              ? `<span class="absolute top-2.5 right-2.5 bg-slate-900/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">
-                  ${soldOutLabel}
-                </span>`
+              ? `<span class="absolute top-2.5 right-2.5 bg-slate-900/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">${soldOutLabel}</span>`
               : (isMuttonProduct(p)
-                  ? `<span class="absolute top-2.5 right-2.5 bg-emerald-600/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">
-                      Till 4 PM Today
-                    </span>`
+                  ? `<span class="absolute top-2.5 right-2.5 bg-emerald-600/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">Till 4 PM Today</span>`
                   : '')
             }
           </div>
@@ -1066,19 +896,17 @@ let deliveryCircle = null;
       `;
     }
 
-    // Category section metadata + Licious-style promo banners
     const CATEGORY_SECTIONS = [
       {
-        key: 'chicken',
-        title: 'Best of Chicken',
-        subtitle: 'Farm fresh Nattukozhi & tender broiler cuts!',
+        key: 'fish',
+        title: 'Best of Fish',
+        subtitle: 'Fresh morning catch from Mettur Dam!',
         banner: {
-          bg: 'from-red-950 via-brand-dark to-brand-red',
-          badge: 'COUNTRY CHICKEN SPECIAL',
-          headline: 'NATTUKOZHI & BROILER.',
-          sub: 'Starting at ₹70 • Cleaned & Fresh',
-          cta: 'Shop Chicken',
-          catKey: 'chicken'
+          bg: 'from-sky-950 via-sky-900 to-cyan-800',
+          badge: 'MORNING CATCH',
+          headline: 'FRESH METTUR DAM FISH.',
+          sub: 'Descaled, Gutted & Ready to Cook',
+          catKey: 'fish'
         }
       },
       {
@@ -1090,33 +918,30 @@ let deliveryCircle = null;
           badge: 'FRESH GOAT CUTS',
           headline: 'TENDER MUTTON. EPIC TASTE.',
           sub: 'Accurate Weight • Daily Till 4:00 PM',
-          cta: 'Shop Mutton',
           catKey: 'mutton'
         }
       },
       {
-        key: 'fish',
-        title: 'Best of Fish',
-        subtitle: 'Fresh morning catch from Mettur Dam!',
+        key: 'chicken',
+        title: 'Best of Chicken',
+        subtitle: 'Farm fresh Nattukozhi & tender broiler cuts!',
         banner: {
-          bg: 'from-sky-950 via-sky-900 to-cyan-800',
-          badge: 'MORNING CATCH',
-          headline: 'FRESH METTUR DAM FISH.',
-          sub: 'Descaled, Gutted & Ready to Cook',
-          cta: 'Shop Fish',
-          catKey: 'fish'
+          bg: 'from-red-950 via-brand-dark to-brand-red',
+          badge: 'COUNTRY CHICKEN SPECIAL',
+          headline: 'NATTUKOZHI & BROILER.',
+          sub: 'Cleaned, Hygienic & Fresh',
+          catKey: 'chicken'
         }
       },
       {
         key: 'eggs',
         title: 'Farm Fresh Eggs',
-        subtitle: 'Naturally sourced country hen eggs!',
+        subtitle: 'Naturally sourced country hen & quail eggs!',
         banner: {
           bg: 'from-amber-900 via-amber-800 to-orange-700',
           badge: 'PROTEIN PACK',
           headline: 'COUNTRY HEN EGGS.',
-          sub: 'Pack of 6 • Only ₹75',
-          cta: 'Shop Eggs',
+          sub: 'Farm Fresh • Packs of 6, 12 & 30',
           catKey: 'eggs'
         }
       }
@@ -1125,26 +950,16 @@ let deliveryCircle = null;
     function buildPromoBanner(banner) {
       if (!banner) return '';
       return `
-        <div class="space-y-2">
-          <div class="relative bg-gradient-to-r ${banner.bg} text-white rounded-2xl px-5 sm:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm overflow-hidden">
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="text-[10px] font-black uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full">
-                ${banner.badge}
-              </span>
-              <span class="text-base sm:text-xl font-black tracking-tight">${banner.headline}</span>
-              <span class="text-xs text-white/85 font-semibold">${banner.sub}</span>
-            </div>
-            <button type="button"
-              onclick="selectCategory('${banner.catKey}', document.querySelectorAll('.cat-btn')[${CATEGORY_SECTIONS.findIndex(s => s.key === banner.catKey) + 1}])"
-              class="shrink-0 w-9 h-9 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-sm transition">
-              <i class="fa-solid fa-arrow-right text-xs"></i>
-            </button>
+        <div class="bg-gradient-to-r ${banner.bg} text-white rounded-2xl px-5 sm:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-[10px] font-black uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full">${banner.badge}</span>
+            <span class="text-base sm:text-xl font-black tracking-tight">${banner.headline}</span>
+            <span class="text-xs text-white/85 font-semibold">${banner.sub}</span>
           </div>
-          <div class="flex items-center justify-center space-x-1.5">
-            <span class="w-4 h-1 rounded-full bg-slate-400"></span>
-            <span class="w-1.5 h-1 rounded-full bg-slate-200"></span>
-            <span class="w-1.5 h-1 rounded-full bg-slate-200"></span>
-          </div>
+          <button type="button" onclick="navJump('${banner.catKey}')"
+            class="shrink-0 w-9 h-9 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-sm transition">
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
         </div>
       `;
     }
@@ -1158,7 +973,6 @@ let deliveryCircle = null;
 
       const muttonSoldOut = isMuttonCutoffPassed();
 
-      // If filtering by a specific category or searching, show one clean section
       if (activeCategory !== 'all' || activeSearch) {
         const sectionMeta = CATEGORY_SECTIONS.find((s) => s.key === activeCategory);
         const heading = sectionMeta ? sectionMeta.title : 'Search Results';
@@ -1168,7 +982,7 @@ let deliveryCircle = null;
           <div class="space-y-4">
             ${sectionMeta ? buildPromoBanner(sectionMeta.banner) : ''}
             <div>
-              <h4 class="text-lg font-black text-slate-900">${heading}</h4>
+              <h4 class="text-lg font-black text-brand-navy">${heading}</h4>
               <p class="text-xs text-slate-500">${sub}</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -1179,7 +993,6 @@ let deliveryCircle = null;
         return;
       }
 
-      // Default "All Items" view: grouped category-wise with promo banners
       let html = '';
       CATEGORY_SECTIONS.forEach((sec) => {
         const catItems = products.filter((p) => (p.category || '').toLowerCase() === sec.key);
@@ -1190,7 +1003,7 @@ let deliveryCircle = null;
             ${buildPromoBanner(sec.banner)}
             <div class="flex items-end justify-between gap-2">
               <div>
-                <h4 class="text-lg sm:text-xl font-black text-slate-900">${sec.title}</h4>
+                <h4 class="text-lg sm:text-xl font-black text-brand-navy">${sec.title}</h4>
                 <p class="text-xs text-slate-500">${sec.subtitle}</p>
               </div>
               <span class="text-[11px] font-bold text-slate-400 shrink-0">${catItems.length} items</span>
@@ -1204,6 +1017,7 @@ let deliveryCircle = null;
 
       grid.innerHTML = html || `<div class="text-center py-10 text-xs text-slate-400">No products found.</div>`;
     }
+
     // ---------------- CART ----------------
     function animateCartBadge() {
       const badge = document.getElementById('cartCount');
@@ -1297,7 +1111,7 @@ let deliveryCircle = null;
     function openCartDrawer() { document.getElementById('cartDrawer').classList.remove('hidden'); }
     function closeCartDrawer() { document.getElementById('cartDrawer').classList.add('hidden'); }
 
-    // ---------------- DYNAMIC DELIVERY SLOTS (MIN 30-MIN BUFFER + 4 PM MUTTON CAP) ----------------
+    // ---------------- DYNAMIC DELIVERY SLOTS ----------------
     function formatHour(hour24) {
       const period = hour24 >= 12 ? 'PM' : 'AM';
       const h = hour24 % 12 === 0 ? 12 : hour24 % 12;
@@ -1315,11 +1129,8 @@ let deliveryCircle = null;
       const CLOSE_HOUR = hasMutton ? MUTTON_CUTOFF_HOUR : 22;
 
       let html = '';
-
       if (minOrderMinutes <= CLOSE_HOUR * 60) {
-        html += `<optgroup label="Express">
-          <option value="Express (Within 45–60 Mins)">Express (Within 45–60 Mins)</option>
-        </optgroup>`;
+        html += `<optgroup label="Express"><option value="Express (Within 45–60 Mins)">Express (Within 45–60 Mins)</option></optgroup>`;
       }
 
       const todayOptions = [];
@@ -1329,7 +1140,6 @@ let deliveryCircle = null;
           todayOptions.push(`<option value="${label}">${label}</option>`);
         }
       }
-
       if (todayOptions.length) {
         html += `<optgroup label="Today (Remaining Slots)">${todayOptions.join('')}</optgroup>`;
       }
@@ -1339,11 +1149,7 @@ let deliveryCircle = null;
         const label = `Tomorrow ${formatHour(h)} - ${formatHour(h + 1)}`;
         tomorrowOptions.push(`<option value="${label}">${label}</option>`);
       }
-      const tomorrowLabel = hasMutton
-        ? 'Tomorrow (Mutton: 5:00 AM – 4:00 PM)'
-        : 'Tomorrow (5:00 AM – 10:00 PM)';
-      html += `<optgroup label="${tomorrowLabel}">${tomorrowOptions.join('')}</optgroup>`;
-
+      html += `<optgroup label="${hasMutton ? 'Tomorrow (Mutton: 5:00 AM – 4:00 PM)' : 'Tomorrow (5:00 AM – 10:00 PM)'}">${tomorrowOptions.join('')}</optgroup>`;
       select.innerHTML = html;
     }
 
@@ -1364,100 +1170,78 @@ let deliveryCircle = null;
     function closeSuccessModal() { document.getElementById('orderSuccessModal').classList.add('hidden'); }
 
     function validateDeliveryRadius() {
-  const alertEl = document.getElementById('pincodeAlert');
-  const btn = document.getElementById('placeOrderBtn');
-  if (!alertEl || !btn) return true;
+      const alertEl = document.getElementById('pincodeAlert');
+      const btn = document.getElementById('placeOrderBtn');
+      if (!alertEl || !btn) return true;
 
-  if (capturedCoords.lat == null || capturedCoords.lng == null) {
-    alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
-    alertEl.innerHTML = '<i class="fa-solid fa-location-crosshairs mr-1"></i>Please pin your delivery location on the map (or tap Use GPS) to verify our 5 km delivery zone.';
-    alertEl.classList.remove('hidden');
-    btn.disabled = true;
-    btn.classList.add('opacity-50', 'cursor-not-allowed');
-    return false;
-  }
+      if (capturedCoords.lat == null || capturedCoords.lng == null) {
+        alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+        alertEl.innerHTML = '<i class="fa-solid fa-location-crosshairs mr-1"></i>Please pin your delivery location on the map (or tap Use GPS) to verify our 5 km delivery zone.';
+        alertEl.classList.remove('hidden');
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        return false;
+      }
 
-  const dist = getDistanceKm(
-    HUB_CENTER.lat,
-    HUB_CENTER.lng,
-    capturedCoords.lat,
-    capturedCoords.lng
-  );
+      const dist = getDistanceKm(HUB_CENTER.lat, HUB_CENTER.lng, capturedCoords.lat, capturedCoords.lng);
+      if (dist <= MAX_DELIVERY_KM) {
+        alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        alertEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Delivery available! (${dist.toFixed(2)} km from our hub — within ${MAX_DELIVERY_KM} km zone)`;
+        alertEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        return true;
+      }
 
-  if (dist <= MAX_DELIVERY_KM) {
-    alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-    alertEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Delivery available! (${dist.toFixed(2)} km from our hub — within ${MAX_DELIVERY_KM} km zone)`;
-    alertEl.classList.remove('hidden');
-    btn.disabled = false;
-    btn.classList.remove('opacity-50', 'cursor-not-allowed');
-    return true;
-  }
+      alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+      alertEl.innerHTML = `<i class="fa-solid fa-clock mr-1"></i>Not Available • Coming Soon! Your location is <b>${dist.toFixed(2)} km</b> away. Currently we deliver only within <b>${MAX_DELIVERY_KM} km</b> of our P.N. Patti hub.`;
+      alertEl.classList.remove('hidden');
+      btn.disabled = true;
+      btn.classList.add('opacity-50', 'cursor-not-allowed');
+      return false;
+    }
 
-  alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
-  alertEl.innerHTML = `<i class="fa-solid fa-clock mr-1"></i>Not Available • Coming Soon! Your location is <b>${dist.toFixed(2)} km</b> away. Currently we deliver only within <b>${MAX_DELIVERY_KM} km</b> of our P.N. Patti hub.`;
-  alertEl.classList.remove('hidden');
-  btn.disabled = true;
-  btn.classList.add('opacity-50', 'cursor-not-allowed');
-  return false;
-}
+    function validateServicePincode() { return validateDeliveryRadius(); }
 
-function validateServicePincode() {
-  return validateDeliveryRadius();
-}
-    // ---------------- LEAFLET + GOOGLE TILES + AUTOCOMPLETE ----------------
     function initCheckoutMap(lat = HUB_CENTER.lat, lng = HUB_CENTER.lng) {
-  if (!mapInstance) {
-    mapInstance = L.map('checkoutMap', { zoomControl: true }).setView([lat, lng], 13);
+      if (!mapInstance) {
+        mapInstance = L.map('checkoutMap', { zoomControl: true }).setView([lat, lng], 13);
+        currentTileLayer = L.tileLayer(GOOGLE_TILES.hybrid, {
+          maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '© Google'
+        }).addTo(mapInstance);
 
-    currentTileLayer = L.tileLayer(GOOGLE_TILES.hybrid, {
-      maxZoom: 20,
-      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-      attribution: '© Google'
-    }).addTo(mapInstance);
+        deliveryCircle = L.circle([HUB_CENTER.lat, HUB_CENTER.lng], {
+          radius: MAX_DELIVERY_KM * 1000, color: '#D11243', weight: 2, fillColor: '#D11243', fillOpacity: 0.08
+        }).addTo(mapInstance);
 
-    // 5 km delivery zone circle around hub
-    deliveryCircle = L.circle([HUB_CENTER.lat, HUB_CENTER.lng], {
-      radius: MAX_DELIVERY_KM * 1000,
-      color: '#D11243',
-      weight: 2,
-      fillColor: '#D11243',
-      fillOpacity: 0.08
-    }).addTo(mapInstance);
+        mapMarker = L.marker([lat, lng], { draggable: true }).addTo(mapInstance);
+        mapMarker.on('dragend', () => {
+          const pos = mapMarker.getLatLng();
+          capturedCoords = { lat: pos.lat, lng: pos.lng };
+          document.getElementById('gpsStatus').innerText = `Pinned: ${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`;
+          validateDeliveryRadius();
+        });
+        mapInstance.on('click', (e) => {
+          mapMarker.setLatLng(e.latlng);
+          capturedCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
+          document.getElementById('gpsStatus').innerText = `Pinned: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+          validateDeliveryRadius();
+        });
+      } else {
+        mapInstance.setView([lat, lng], 14);
+        mapMarker.setLatLng([lat, lng]);
+      }
 
-    mapMarker = L.marker([lat, lng], { draggable: true }).addTo(mapInstance);
-
-    mapMarker.on('dragend', () => {
-      const pos = mapMarker.getLatLng();
-      capturedCoords = { lat: pos.lat, lng: pos.lng };
-      document.getElementById('gpsStatus').innerText =
-        `Pinned: ${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`;
+      setTimeout(() => mapInstance.invalidateSize(), 250);
+      initPlacesAutocomplete();
       validateDeliveryRadius();
-    });
-
-    mapInstance.on('click', (e) => {
-      mapMarker.setLatLng(e.latlng);
-      capturedCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
-      document.getElementById('gpsStatus').innerText =
-        `Pinned: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
-      validateDeliveryRadius();
-    });
-  } else {
-    mapInstance.setView([lat, lng], 14);
-    mapMarker.setLatLng([lat, lng]);
-  }
-
-  setTimeout(() => mapInstance.invalidateSize(), 250);
-  initPlacesAutocomplete();
-  validateDeliveryRadius();
-}
+    }
 
     function switchMapLayer(type) {
       if (!mapInstance) return;
       if (currentTileLayer) mapInstance.removeLayer(currentTileLayer);
       currentTileLayer = L.tileLayer(GOOGLE_TILES[type], {
-        maxZoom: 20,
-        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-        attribution: '© Google'
+        maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '© Google'
       }).addTo(mapInstance);
     }
 
@@ -1473,19 +1257,12 @@ function validateServicePincode() {
       autocompleteInstance.addListener('place_changed', () => {
         const place = autocompleteInstance.getPlace();
         if (!place.geometry || !place.geometry.location) return;
-
         const lat = place.geometry.location.lat();
         const lng = place.geometry.location.lng();
-
         capturedCoords = { lat, lng };
-        document.getElementById('gpsStatus').innerText =
-          `Pinned: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-
+        document.getElementById('gpsStatus').innerText = `Pinned: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
         const addrInput = document.getElementById('addrHouse');
-        if (addrInput && !addrInput.value.trim()) {
-          addrInput.value = place.formatted_address || place.name || '';
-        }
-
+        if (addrInput && !addrInput.value.trim()) addrInput.value = place.formatted_address || place.name || '';
         initCheckoutMap(lat, lng);
       });
     }
@@ -1500,10 +1277,7 @@ function validateServicePincode() {
       el.innerText = 'Fetching high-accuracy GPS location...';
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          capturedCoords = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude
-          };
+          capturedCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           el.innerText = `Pinned: ${capturedCoords.lat.toFixed(6)}, ${capturedCoords.lng.toFixed(6)}`;
           initCheckoutMap(capturedCoords.lat, capturedCoords.lng);
         },
@@ -1515,19 +1289,17 @@ function validateServicePincode() {
       );
     }
 
-    // ---------------- PLACE ORDER ----------------
     document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errEl = document.getElementById('checkoutError');
       errEl.classList.add('hidden');
 
       if (!validateDeliveryRadius()) {
-  errEl.innerText = 'Not Available • Coming Soon! Currently we deliver only within 5 km of our hub.';
-  errEl.classList.remove('hidden');
-  return;
-}
-const pin = (document.getElementById('addrPincode').value || '').trim();
-
+        errEl.innerText = 'Not Available • Coming Soon! Currently we deliver only within 5 km of our hub.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const pin = (document.getElementById('addrPincode').value || '').trim();
       const btn = document.getElementById('placeOrderBtn');
       btn.disabled = true;
       btn.innerText = 'Saving Order...';
@@ -1556,7 +1328,6 @@ const pin = (document.getElementById('addrPincode').value || '').trim();
         appliedCoupon = '';
         saveCart();
         closeCheckoutModal();
-
         document.getElementById('successOrderNumber').innerText = `#${order.orderNumber}`;
         document.getElementById('successOrderTotal').innerText = `Total: ₹${order.totalAmount} • ${order.paymentMode}`;
         document.getElementById('orderSuccessModal').classList.remove('hidden');
@@ -1633,16 +1404,12 @@ const pin = (document.getElementById('addrPincode').value || '').trim();
       closeAuthModal();
     }
 
-    // ---------------- MY ORDERS WITH BUILT-IN INLINE TRACKER + 1-HOUR CANCEL ----------------
+    // ---------------- MY ORDERS ----------------
     async function openMyOrdersModal() {
-      if (!currentUser) {
-        openAuthModal();
-        return;
-      }
+      if (!currentUser) return openAuthModal();
       document.getElementById('myOrdersModal').classList.remove('hidden');
       const listEl = document.getElementById('myOrdersList');
       listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-10">Loading your orders...</p>`;
-
       try {
         const res = await apiFetch('/orders/my');
         myOrdersData = res.orders || [];
@@ -1652,9 +1419,7 @@ const pin = (document.getElementById('addrPincode').value || '').trim();
       }
     }
 
-    function closeMyOrdersModal() {
-      document.getElementById('myOrdersModal').classList.add('hidden');
-    }
+    function closeMyOrdersModal() { document.getElementById('myOrdersModal').classList.add('hidden'); }
 
     function filterMyOrders(tab, btn) {
       myOrdersFilter = tab;
@@ -1668,15 +1433,10 @@ const pin = (document.getElementById('addrPincode').value || '').trim();
     async function cancelMyOrder(orderId, orderNumber) {
       if (!confirm(`Are you sure you want to cancel order #${orderNumber}?`)) return;
       try {
-        await apiFetch(`/orders/${orderId}/cancel`, {
-          method: 'PATCH',
-          body: JSON.stringify({ reason: 'Cancelled by customer' })
-        });
+        await apiFetch(`/orders/${orderId}/cancel`, { method: 'PATCH', body: JSON.stringify({ reason: 'Cancelled by customer' }) });
         alert(`Order #${orderNumber} has been cancelled.`);
         await openMyOrdersModal();
-      } catch (err) {
-        alert(err.message);
-      }
+      } catch (err) { alert(err.message); }
     }
 
     function renderMyOrders() {
@@ -1689,79 +1449,26 @@ const pin = (document.getElementById('addrPincode').value || '').trim();
       });
 
       if (!filtered.length) {
-        listEl.innerHTML = `
-          <div class="text-center py-10 text-xs text-slate-400 space-y-1">
-            <i class="fa-solid fa-bag-shopping text-2xl text-slate-300"></i>
-            <p class="font-bold text-slate-500">No orders found</p>
-            <p>Orders you place will appear here with live tracking.</p>
-          </div>
-        `;
+        listEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-400 space-y-1"><i class="fa-solid fa-bag-shopping text-2xl text-slate-300"></i><p class="font-bold text-slate-500">No orders found</p></div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map((o) => {
         const isCancelled = o.status === 'CANCELLED';
         const activeIdx = STATUS_STEPS.findIndex((s) => s.key === o.status);
-
         const trackerHtml = isCancelled
           ? `<div class="bg-red-50 text-brand-red font-bold text-[11px] text-center py-2 rounded-xl">Order Cancelled</div>`
-          : `
-            <div class="grid grid-cols-6 gap-1 pt-1">
-              ${STATUS_STEPS.map((s, idx) => {
-                const done = idx <= activeIdx;
-                return `
-                  <div class="flex flex-col items-center text-center">
-                    <div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black ${done ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-400'}">
-                      ${done ? '<i class="fa-solid fa-check"></i>' : idx + 1}
-                    </div>
-                    <span class="text-[9px] mt-1 leading-tight ${done ? 'font-bold text-slate-800' : 'text-slate-400'}">${s.label}</span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `;
-
-        const itemsHtml = (o.items || []).map((i) => `
-          <div class="flex justify-between text-[11px] text-slate-600">
-            <span>${i.product?.name || 'Item'} (${i.product?.weight || ''}) × ${i.quantity}</span>
-            <span class="font-bold text-slate-800">₹${i.lineTotal}</span>
-          </div>
-        `).join('');
-
-        const addrText = o.address
-          ? [o.address.house, o.address.floor, o.address.landmark ? `Near ${o.address.landmark}` : ''].filter(Boolean).join(', ')
-          : '';
-
+          : `<div class="grid grid-cols-6 gap-1 pt-1">${STATUS_STEPS.map((s, idx) => {
+              const done = idx <= activeIdx;
+              return `<div class="flex flex-col items-center text-center"><div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black ${done ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-400'}">${done ? '<i class="fa-solid fa-check"></i>' : idx + 1}</div><span class="text-[9px] mt-1 leading-tight ${done ? 'font-bold text-slate-800' : 'text-slate-400'}">${s.label}</span></div>`;
+            }).join('')}</div>`;
+        const itemsHtml = (o.items || []).map((i) => `<div class="flex justify-between text-[11px] text-slate-600"><span>${i.product?.name || 'Item'} (${i.product?.weight || ''}) × ${i.quantity}</span><span class="font-bold text-slate-800">₹${i.lineTotal}</span></div>`).join('');
+        const addrText = o.address ? [o.address.house, o.address.floor, o.address.landmark ? `Near ${o.address.landmark}` : ''].filter(Boolean).join(', ') : '';
         const minsAgo = (Date.now() - new Date(o.createdAt).getTime()) / 60000;
         const minsLeft = Math.max(0, Math.ceil(60 - minsAgo));
         const canCancel = !['CANCELLED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(o.status) && minsAgo <= 60;
         const cancelHtml = canCancel
-          ? `
-            <div class="pt-1 flex justify-end">
-              <button onclick="cancelMyOrder('${o.id}', '${o.orderNumber}')"
-                class="bg-red-50 hover:bg-red-100 text-brand-red border border-red-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition">
-                <i class="fa-solid fa-ban mr-1"></i>Cancel Order (${minsLeft} min left)
-              </button>
-            </div>
-          `
-          : (!['CANCELLED', 'DELIVERED'].includes(o.status)
-              ? `<p class="text-[10px] text-slate-400 text-right pt-1">Cancellation window closed (1 hour limit passed)</p>`
-              : '');
-
-        const logsHtml = (o.trackingLogs && o.trackingLogs.length)
-          ? `
-            <details class="text-[11px] text-slate-600 pt-1">
-              <summary class="cursor-pointer font-bold text-brand-red hover:underline select-none">View timestamp updates (${o.trackingLogs.length})</summary>
-              <div class="mt-2 space-y-1 bg-white border border-slate-100 rounded-xl p-2.5">
-                ${o.trackingLogs.map((l) => `
-                  <div class="flex justify-between gap-2">
-                    <span><b>${l.status.replace(/_/g, ' ')}</b> — ${l.note || 'Updated'}</span>
-                    <span class="text-slate-400 shrink-0">${new Date(l.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
-                  </div>
-                `).join('')}
-              </div>
-            </details>
-          `
+          ? `<div class="pt-1 flex justify-end"><button onclick="cancelMyOrder('${o.id}', '${o.orderNumber}')" class="bg-red-50 hover:bg-red-100 text-brand-red border border-red-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition"><i class="fa-solid fa-ban mr-1"></i>Cancel Order (${minsLeft} min left)</button></div>`
           : '';
 
         return `
@@ -1771,19 +1478,10 @@ const pin = (document.getElementById('addrPincode').value || '').trim();
                 <p class="font-black text-sm text-brand-red">#${o.orderNumber}</p>
                 <p class="text-[11px] text-slate-500">${new Date(o.createdAt).toLocaleString('en-IN')}</p>
               </div>
-              <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full ${ORDER_STATUS_BADGE[o.status] || 'bg-slate-200 text-slate-700'}">
-                ${o.status.replace(/_/g, ' ')}
-              </span>
+              <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full ${ORDER_STATUS_BADGE[o.status] || 'bg-slate-200 text-slate-700'}">${o.status.replace(/_/g, ' ')}</span>
             </div>
-
-            <div class="bg-white border border-slate-100 rounded-xl p-2.5">
-              ${trackerHtml}
-            </div>
-
-            <div class="bg-white border border-slate-100 rounded-xl p-2.5 space-y-1">
-              ${itemsHtml}
-            </div>
-
+            <div class="bg-white border border-slate-100 rounded-xl p-2.5">${trackerHtml}</div>
+            <div class="bg-white border border-slate-100 rounded-xl p-2.5 space-y-1">${itemsHtml}</div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500">
               <div class="space-y-0.5 min-w-0">
                 ${addrText ? `<p class="truncate"><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>${addrText}</p>` : ''}
@@ -1791,9 +1489,7 @@ const pin = (document.getElementById('addrPincode').value || '').trim();
               </div>
               <span class="text-sm font-black text-slate-900 shrink-0">Total: ₹${o.totalAmount}</span>
             </div>
-
             ${cancelHtml}
-            ${logsHtml}
           </div>
         `;
       }).join('');
@@ -1801,26 +1497,10 @@ const pin = (document.getElementById('addrPincode').value || '').trim();
 
     // ---------------- CUSTOMER REVIEWS ----------------
     const DEFAULT_REVIEWS = [
-      {
-        name: 'Chandrasekar',
-        rating: 5,
-        comment: 'Very fresh country chicken and neat cutting. Delivered right on time in P.N. Patti!',
-        date: '27 Dec 2026'
-      },
-      {
-        name: 'Priya S',
-        rating: 5,
-        comment: 'Mettur dam fish was super clean and fresh. My kids loved it. Will order again.',
-        date: '26 Dec 2026'
-      },
-      {
-        name: 'Karthik M',
-        rating: 5,
-        comment: 'Best mutton shop online in Mettur. Accurate weight and hygienic packing.',
-        date: '25 Dec 2026'
-      }
+      { name: 'Chandrasekar', rating: 5, comment: 'Very fresh country chicken and neat cutting. Delivered right on time in P.N. Patti!', date: '27 Dec 2026' },
+      { name: 'Priya S', rating: 5, comment: 'Mettur dam fish was super clean and fresh. My kids loved it. Will order again.', date: '26 Dec 2026' },
+      { name: 'Karthik M', rating: 5, comment: 'Best mutton shop online in Mettur. Accurate weight and hygienic packing.', date: '25 Dec 2026' }
     ];
-
     let selectedReviewRating = 5;
     let reviewsData = JSON.parse(localStorage.getItem('kc_reviews') || 'null') || DEFAULT_REVIEWS;
 
@@ -1836,27 +1516,21 @@ const pin = (document.getElementById('addrPincode').value || '').trim();
     function renderReviews() {
       const grid = document.getElementById('reviewsGrid');
       if (!grid) return;
-
       const avg = reviewsData.length
         ? (reviewsData.reduce((s, r) => s + Number(r.rating || 5), 0) / reviewsData.length).toFixed(1)
         : '5.0';
       document.getElementById('avgRatingValue').innerText = avg;
       document.getElementById('totalReviewsCount').innerText = `${reviewsData.length} review${reviewsData.length === 1 ? '' : 's'}`;
-
       grid.innerHTML = reviewsData.map((r) => `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 flex flex-col justify-between hover:shadow-sm transition">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 flex flex-col justify-between">
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <div class="text-amber-400 text-xs">
-                ${Array.from({ length: 5 }, (_, i) => `<i class="fa-solid fa-star ${i < r.rating ? '' : 'text-slate-200'}"></i>`).join('')}
-              </div>
+              <div class="text-amber-400 text-xs">${Array.from({ length: 5 }, (_, i) => `<i class="fa-solid fa-star ${i < r.rating ? '' : 'text-slate-200'}"></i>`).join('')}</div>
               <span class="text-[10px] text-slate-400 font-semibold">${r.date || ''}</span>
             </div>
             <p class="text-xs text-slate-700 leading-relaxed">"${r.comment}"</p>
           </div>
-          <p class="text-[11px] font-black text-slate-900 pt-2 border-t border-slate-200/70">
-            <i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i>${r.name}
-          </p>
+          <p class="text-[11px] font-black text-slate-900 pt-2 border-t border-slate-100"><i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i>${r.name}</p>
         </div>
       `).join('');
     }
@@ -1866,18 +1540,11 @@ const pin = (document.getElementById('addrPincode').value || '').trim();
       const name = document.getElementById('reviewName').value.trim();
       const comment = document.getElementById('reviewComment').value.trim();
       if (!name || !comment) return;
-
-      reviewsData.unshift({
-        name,
-        rating: selectedReviewRating,
-        comment,
-        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-      });
+      reviewsData.unshift({ name, rating: selectedReviewRating, comment, date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) });
       localStorage.setItem('kc_reviews', JSON.stringify(reviewsData));
       renderReviews();
       e.target.reset();
       setReviewRating(5);
-
       const msg = document.getElementById('reviewMsg');
       msg.classList.remove('hidden');
       setTimeout(() => msg.classList.add('hidden'), 3000);
