@@ -11,7 +11,7 @@
   <!-- Leaflet Map CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- Google Maps Places API (Autocomplete) -->
+  <!-- Google Maps Places API (Autocomplete & Geocoder) -->
   <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDpqE308N09cJO9jpr8NPJKny4JJoPR_Ns&libraries=places&loading=async" async defer></script>
   <style>
     .pac-container { z-index: 9999 !important; }
@@ -44,7 +44,6 @@
     }
     .modal-panel { animation: modalIn 0.22s ease-out; }
 
-    /* Warm cream hero background matching mockup */
     .hero-warm-bg {
       background: linear-gradient(105deg, #fbf4ec 0%, #f6eadc 52%, #efe1d1 100%);
     }
@@ -69,7 +68,7 @@
 </head>
 <body class="bg-white text-slate-900 min-h-screen flex flex-col">
 
-  <!-- TOP HEADER (MOCKUP STYLE: TWO-ROW CLEAN WHITE) -->
+  <!-- TOP HEADER -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
     <!-- Row 1: Logo + Search + Account + Cart -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
@@ -116,7 +115,7 @@
       </div>
     </div>
 
-    <!-- Row 2: Navigation Bar + Location + Call Button -->
+    <!-- Row 2: Navigation Bar + Live Location + Call Button -->
     <div class="hidden md:block border-t border-slate-100 bg-white">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-11">
         <nav class="flex items-center space-x-6 text-xs font-semibold text-slate-700">
@@ -130,10 +129,17 @@
         </nav>
 
         <div class="flex items-center space-x-4">
-          <span class="text-xs font-semibold text-slate-600 flex items-center">
-            <i class="fa-solid fa-location-dot text-slate-400 mr-1.5"></i>
-            P.N. Patti &amp; 5 km Area
-          </span>
+          <button type="button" onclick="openChangeLocationConfirm()" id="headerLocationBtn"
+            class="flex items-center space-x-2 text-left px-2.5 py-1 rounded-lg hover:bg-slate-100 transition max-w-[280px]">
+            <i id="headerLocIcon" class="fa-solid fa-location-dot text-brand-red text-base shrink-0"></i>
+            <div class="min-w-0 leading-tight">
+              <p id="headerLocCity" class="text-xs font-black text-slate-900 truncate flex items-center gap-1">
+                <span>Detecting...</span>
+                <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+              </p>
+              <p id="headerLocAddr" class="text-[10px] text-slate-500 truncate">Checking 5 km delivery zone</p>
+            </div>
+          </button>
           <a href="tel:9486189176"
             class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-md flex items-center space-x-1.5 shadow-xs transition">
             <i class="fa-brands fa-whatsapp text-sm"></i>
@@ -162,7 +168,61 @@
     </div>
   </header>
 
-  <!-- HERO BANNER (WARM CREAM SPLIT LAYOUT MATCHING MOCKUP) -->
+  <!-- FULL-WIDTH LOCATION AVAILABILITY BAR (RED WHEN OUTSIDE 5 KM / GREEN WHEN INSIDE) -->
+  <div id="locationStatusBanner" class="hidden w-full px-4 py-2.5 text-xs font-bold text-center text-white bg-brand-red">
+    <span id="bannerLocText"></span>
+  </div>
+
+  <!-- MODAL 1: "LOOKING AT CHANGING YOUR LOCATION?" -->
+  <div id="changeLocationModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px]" onclick="closeChangeLocationConfirm()"></div>
+    <div class="modal-panel relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 space-y-5">
+      <div class="space-y-1.5">
+        <h3 class="text-lg font-black text-slate-900">Looking at changing your location?</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          This might affect the availability of items in your cart. Stay here / Change Location.
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-3">
+        <button type="button" onclick="closeChangeLocationConfirm()"
+          class="px-5 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold transition">
+          Stay Here
+        </button>
+        <button type="button" onclick="openLocationSearchOverlay()"
+          class="px-5 py-2.5 rounded-lg bg-brand-red hover:bg-brand-dark text-white text-xs font-bold transition">
+          Change Area
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: FULL-WIDTH LOCATION SEARCH OVERLAY -->
+  <div id="locationSearchOverlay" class="hidden fixed inset-0 z-[80]">
+    <div class="absolute inset-0 bg-black/40" onclick="closeLocationSearchOverlay()"></div>
+    <div class="relative bg-white shadow-2xl w-full">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
+        <i class="fa-solid fa-magnifying-glass text-slate-500 text-sm shrink-0"></i>
+        <input id="globalLocationSearchInput" type="text"
+          placeholder="Search for your city, area, or street..."
+          class="flex-1 text-sm font-medium text-slate-900 outline-none py-2 bg-transparent" />
+        <button type="button" onclick="useCurrentGpsFromOverlay()"
+          class="hidden sm:flex items-center space-x-1.5 text-brand-red hover:bg-brand-soft px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition">
+          <i class="fa-solid fa-crosshairs"></i>
+          <span>Use GPS</span>
+        </button>
+        <button type="button" onclick="closeLocationSearchOverlay()"
+          class="text-slate-500 hover:text-slate-900 text-xl px-2">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <!-- Red bar inside overlay when selected area is outside 5 km -->
+      <div id="overlayUnserviceableBar" class="hidden w-full bg-brand-red text-white text-xs font-bold text-center px-4 py-2.5">
+        Sorry, we do not serve your area yet. We're working on it and hope to be able to serve you very soon!
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO BANNER -->
   <section class="hero-warm-bg border-b border-amber-100/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <!-- Left Content -->
@@ -212,7 +272,6 @@
             class="w-full h-64 sm:h-80 lg:h-[340px] object-cover"
           />
         </div>
-        <!-- Coupon Floating Tag -->
         <div class="hidden sm:flex items-center space-x-2 bg-white border border-slate-200 shadow-md rounded-xl px-3.5 py-2 absolute -bottom-4 left-4">
           <span class="bg-brand-soft text-brand-red text-[10px] font-black px-2 py-0.5 rounded-md">OFFER</span>
           <span class="text-xs font-bold text-slate-800">Use code <b class="text-brand-red">20FLAT</b> for ₹50 Off (₹249+)</span>
@@ -224,7 +283,7 @@
   <!-- MAIN CONTENT -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1 space-y-10">
 
-    <!-- 4-CARD CATEGORY ROW (CLEAN WHITE + "SHOP NOW" BUTTON MATCHING MOCKUP) -->
+    <!-- 4-CARD CATEGORY ROW -->
     <section id="categorySection" class="space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg sm:text-xl font-black text-brand-navy">Shop by Category</h3>
@@ -235,7 +294,6 @@
       </div>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Fish -->
         <div onclick="selectCategory('fish', this)"
           class="cat-btn cursor-pointer group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition">
           <div class="overflow-hidden bg-slate-100">
@@ -251,7 +309,6 @@
           </div>
         </div>
 
-        <!-- Mutton -->
         <div onclick="selectCategory('mutton', this)"
           class="cat-btn cursor-pointer group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition">
           <div class="overflow-hidden bg-slate-100">
@@ -267,7 +324,6 @@
           </div>
         </div>
 
-        <!-- Chicken -->
         <div onclick="selectCategory('chicken', this)"
           class="cat-btn cursor-pointer group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition">
           <div class="overflow-hidden bg-slate-100">
@@ -283,7 +339,6 @@
           </div>
         </div>
 
-        <!-- Eggs -->
         <div onclick="selectCategory('eggs', this)"
           class="cat-btn cursor-pointer group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition">
           <div class="overflow-hidden bg-slate-100">
@@ -301,7 +356,7 @@
       </div>
     </section>
 
-    <!-- THIN TRUST STRIP (MATCHING MOCKUP BOTTOM BAR) -->
+    <!-- THIN TRUST STRIP -->
     <section class="border-y border-slate-200 py-4 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-bold text-slate-700">
       <div class="flex items-center justify-center space-x-2.5">
         <i class="fa-solid fa-truck-fast text-brand-red text-base"></i>
@@ -429,7 +484,7 @@
     <div class="absolute inset-0 bg-black/40 backdrop-blur-[1px]" onclick="closeCartDrawer()"></div>
     <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
       <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-base font-black">Your Cart</h3>
+        <h3 class="text-base font-black">Order Summary</h3>
         <button onclick="closeCartDrawer()" class="text-slate-400 hover:text-slate-700 text-lg">
           <i class="fa-solid fa-xmark"></i>
         </button>
@@ -463,39 +518,137 @@
     </aside>
   </div>
 
-  <!-- CHECKOUT MODAL -->
-  <div id="checkoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <!-- MULTI-STEP CHECKOUT MODAL (LICIOUS STYLE) -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
     <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px]" onclick="closeCheckoutModal()"></div>
-    <div class="modal-panel relative w-full max-w-lg bg-white rounded-3xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black">Delivery Address &amp; Slot</h3>
-        <button onclick="closeCheckoutModal()" class="text-slate-400 hover:text-slate-700">
+    <div class="modal-panel relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Top Bar -->
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-black text-slate-900">Checkout</h3>
+        <button onclick="closeCheckoutModal()" class="text-slate-400 hover:text-slate-700 text-lg">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <form id="checkoutForm" class="space-y-3">
-        <div class="bg-brand-soft border border-red-100 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold text-slate-800">Pin Exact Delivery Location</p>
-            <p id="gpsStatus" class="text-[11px] text-slate-500">Search address, tap Use GPS, or drag the map pin</p>
+      <!-- Body: Left Panel + Right Stepper -->
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-12">
+        <!-- LEFT CONTENT -->
+        <div class="md:col-span-8 p-5 border-b md:border-b-0 md:border-r border-slate-200">
+
+          <!-- STEP 1: SAVED ADDRESSES -->
+          <div id="checkoutStep1" class="space-y-4">
+            <h4 class="text-lg font-black text-slate-900">Saved Address</h4>
+            <div id="savedAddressesList" class="space-y-3 max-h-[340px] overflow-y-auto pr-1">
+              <p class="text-xs text-slate-400 py-6 text-center">Loading saved addresses...</p>
+            </div>
+            <p id="step1Error" class="hidden text-xs font-bold text-brand-red"></p>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <button type="button" onclick="openAddAddressModal()"
+                class="border border-brand-red text-brand-red hover:bg-brand-soft font-bold text-xs py-3 rounded-xl transition">
+                Add new address
+              </button>
+              <button type="button" id="selectProceedBtn" onclick="goToCheckoutStep(2)" disabled
+                class="bg-slate-300 text-white font-bold text-xs py-3 rounded-xl cursor-not-allowed transition">
+                Select &amp; Proceed
+              </button>
+            </div>
           </div>
-          <button type="button" onclick="captureLiveLocation()"
-            class="bg-brand-red hover:bg-brand-dark text-white text-[11px] font-bold px-3 py-2 rounded-xl shrink-0 transition">
-            <i class="fa-solid fa-crosshairs mr-1"></i> Use GPS
-          </button>
+
+          <!-- STEP 2: DELIVERY SUMMARY (SLOT + ITEMS) -->
+          <div id="checkoutStep2" class="hidden space-y-4">
+            <h4 class="text-lg font-black text-slate-900">Delivery Summary</h4>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Select Delivery Slot</label>
+              <select id="addrSlot" class="w-full sm:w-80 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-brand-red outline-none bg-white"></select>
+            </div>
+            <div id="checkoutSummaryItems" class="divide-y divide-slate-100 border border-slate-200 rounded-2xl p-3 space-y-2"></div>
+            <button type="button" onclick="goToCheckoutStep(3)"
+              class="w-full sm:w-64 bg-brand-red hover:bg-brand-dark text-white font-bold text-xs py-3 rounded-xl transition">
+              Proceed to Payment
+            </button>
+          </div>
+
+          <!-- STEP 3: PAYMENT (COD ONLY FOR NOW) -->
+          <div id="checkoutStep3" class="hidden space-y-4">
+            <h4 class="text-lg font-black text-slate-900">Payment Methods</h4>
+            <div class="border-2 border-brand-red bg-brand-soft/60 rounded-2xl p-4 flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-white border border-red-200 flex items-center justify-center text-brand-red">
+                  <i class="fa-solid fa-money-bill-wave"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-black text-slate-900">Cash on Delivery (COD)</p>
+                  <p class="text-[11px] text-slate-500">Pay cash when your fresh order arrives</p>
+                </div>
+              </div>
+              <i class="fa-solid fa-circle-check text-brand-red text-lg"></i>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs space-y-1.5">
+              <div class="flex justify-between"><span>Total Payable</span><span id="step3Total" class="font-black text-base text-brand-red">₹0</span></div>
+            </div>
+
+            <p id="checkoutError" class="hidden text-xs font-bold text-brand-red"></p>
+
+            <button type="button" id="placeOrderBtn" onclick="submitCheckoutOrder()"
+              class="w-full bg-brand-red hover:bg-brand-dark text-white font-bold text-sm py-3.5 rounded-xl transition shadow-sm">
+              Place Order (COD)
+            </button>
+          </div>
         </div>
 
-        <div class="relative">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-          <input id="mapSearchInput" type="text" placeholder="Search street, landmark, area in P.N. Patti..."
-            class="w-full border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-xs outline-none focus:border-brand-red bg-white" />
-        </div>
+        <!-- RIGHT STEPPER -->
+        <div class="md:col-span-4 p-5 bg-slate-50/70 space-y-5 text-xs">
+          <div id="stepper1" class="flex items-start space-x-3">
+            <span id="stepDot1" class="w-5 h-5 rounded-full bg-brand-red text-white flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">1</span>
+            <div>
+              <p class="font-black text-slate-900 flex items-center gap-2">
+                Choose Address
+                <button type="button" id="changeAddrBtn" onclick="goToCheckoutStep(1)" class="hidden text-[11px] text-brand-red underline font-bold">Change</button>
+              </p>
+              <p id="stepperAddrText" class="text-[11px] text-slate-500 mt-0.5">Select a saved address</p>
+            </div>
+          </div>
 
-        <div class="space-y-1.5">
-          <div id="checkoutMap" class="w-full h-56 rounded-2xl border border-slate-300 z-0 overflow-hidden bg-slate-100"></div>
-          <div class="flex items-center justify-between text-[10px] text-slate-500">
-            <span>Drag the red pin or tap directly on your gate / house</span>
+          <div id="stepper2" class="flex items-start space-x-3 opacity-50">
+            <span id="stepDot2" class="w-5 h-5 rounded-full bg-slate-300 text-white flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">2</span>
+            <div>
+              <p class="font-black text-slate-900">Delivery Summary</p>
+              <p id="stepperSummaryText" class="text-[11px] text-slate-500 mt-0.5">Slot &amp; items</p>
+            </div>
+          </div>
+
+          <div id="stepper3" class="flex items-start space-x-3 opacity-50">
+            <span id="stepDot3" class="w-5 h-5 rounded-full bg-slate-300 text-white flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">3</span>
+            <div>
+              <p class="font-black text-slate-900">Payment Methods</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Cash on Delivery</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT ADDRESS MODAL (MAP + FORM) -->
+  <div id="addressModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px]" onclick="closeAddAddressModal()"></div>
+    <div class="modal-panel relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="addrModalTitle" class="text-base font-black text-slate-900">Add New Address</h3>
+        <button onclick="closeAddAddressModal()" class="text-slate-400 hover:text-slate-700 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-12">
+        <!-- Map Side -->
+        <div class="md:col-span-7 p-3 bg-slate-50 flex flex-col space-y-2">
+          <div class="relative">
+            <div id="checkoutMap" class="w-full h-72 md:h-[400px] rounded-2xl border border-slate-300 z-0 overflow-hidden bg-slate-100"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-slate-500 px-1">
+            <span>Drag pin or tap map to place exact gate location</span>
             <div class="space-x-2 font-bold">
               <button type="button" onclick="switchMapLayer('hybrid')" class="text-brand-red hover:underline">Satellite</button>
               <button type="button" onclick="switchMapLayer('street')" class="text-slate-600 hover:underline">Street</button>
@@ -503,68 +656,46 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">House / Street / Area *</label>
-          <input id="addrHouse" required placeholder="e.g. 12, Kaveri Nagar, P.N. Patti"
-            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-red" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Floor / Flat</label>
-            <input id="addrFloor" placeholder="Ground Floor"
-              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-red" />
+        <!-- Form Side -->
+        <form id="addressForm" class="md:col-span-5 p-4 space-y-3 text-xs">
+          <input type="hidden" id="editAddressId" />
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input id="mapSearchInput" type="text" placeholder="Search area / locality..."
+              class="w-full border border-slate-300 rounded-xl pl-8 pr-3 py-2 outline-none focus:border-brand-red" />
           </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Landmark</label>
-            <input id="addrLandmark" placeholder="Near Bus Stop"
-              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-red" />
-          </div>
-        </div>
+          <button type="button" onclick="captureLiveLocation()"
+            class="flex items-center space-x-1.5 text-brand-red font-bold text-[11px] hover:underline">
+            <i class="fa-solid fa-crosshairs"></i>
+            <span>Use my current location</span>
+          </button>
+          <p id="gpsStatus" class="text-[10px] text-slate-500"></p>
+          <div id="pincodeAlert" class="hidden rounded-xl px-3 py-2 text-[11px] font-bold"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Area *</label>
-            <input id="addrArea" type="text" value="P.N. Patti, Mettur" required
-              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-red" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Pincode * (636402 only)</label>
-            <input id="addrPincode" type="text" maxlength="6" required placeholder="636402"
-              oninput="validateServicePincode()"
-              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold outline-none focus:border-brand-red" />
-          </div>
-        </div>
-        <div id="pincodeAlert" class="hidden rounded-xl px-3 py-2 text-[11px] font-bold"></div>
+          <input id="addrHouse" required placeholder="Flat no / Building name / Street name *"
+            class="w-full border-b border-slate-300 focus:border-brand-red py-2 outline-none" />
+          <input id="addrLandmark" placeholder="Landmark"
+            class="w-full border-b border-slate-300 focus:border-brand-red py-2 outline-none" />
+          <input id="addrPhone" type="tel" maxlength="10" required placeholder="10-digit Mobile number *"
+            class="w-full border-b border-slate-300 focus:border-brand-red py-2 outline-none font-semibold" />
 
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Receiver Mobile *</label>
-          <input id="addrPhone" type="tel" maxlength="10" required placeholder="10-digit phone"
-            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-brand-red" />
-          <p class="text-[10px] text-slate-400 mt-1">Used by our delivery team for arrival updates.</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Delivery Slot (5 AM – 10 PM)</label>
-            <select id="addrSlot" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none bg-white"></select>
+            <p class="text-[11px] font-bold text-slate-600 mb-1.5">Save As</p>
+            <div class="flex space-x-2">
+              <button type="button" onclick="setSaveAsTag('Home')" data-tag="Home" class="tag-btn border border-brand-red text-brand-red bg-brand-soft px-3 py-1.5 rounded-full font-bold text-[11px]"><i class="fa-solid fa-house mr-1"></i>Home</button>
+              <button type="button" onclick="setSaveAsTag('Work')" data-tag="Work" class="tag-btn border border-slate-300 text-slate-600 px-3 py-1.5 rounded-full font-bold text-[11px]"><i class="fa-solid fa-briefcase mr-1"></i>Work</button>
+              <button type="button" onclick="setSaveAsTag('Other')" data-tag="Other" class="tag-btn border border-slate-300 text-slate-600 px-3 py-1.5 rounded-full font-bold text-[11px]"><i class="fa-solid fa-location-dot mr-1"></i>Other</button>
+            </div>
           </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Payment Mode</label>
-            <select id="addrPayment" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs outline-none bg-white">
-              <option value="COD">Cash on Delivery</option>
-              <option value="UPI_ON_DELIVERY">UPI on Delivery</option>
-            </select>
-          </div>
-        </div>
 
-        <p id="checkoutError" class="hidden text-xs font-bold text-brand-red"></p>
+          <p id="addrFormError" class="hidden text-[11px] font-bold text-brand-red"></p>
 
-        <button type="submit" id="placeOrderBtn"
-          class="w-full bg-brand-red hover:bg-brand-dark text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition shadow-sm">
-          Place Order
-        </button>
-      </form>
+          <button type="submit" id="saveAddrBtn"
+            class="w-full bg-brand-red hover:bg-brand-dark text-white font-bold py-3 rounded-xl text-xs transition">
+            Save &amp; Proceed
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -701,6 +832,10 @@
     let searchTimer = null;
     let authMode = 'login';
 
+    let savedAddresses = [];
+    let selectedAddressId = null;
+    let selectedSaveAsTag = 'Home';
+
     const HUB_CENTER = { lat: 11.804042, lng: 77.832448 };
     const MAX_DELIVERY_KM = 5;
 
@@ -714,6 +849,188 @@
           Math.cos((lat2 * Math.PI) / 180) *
           Math.sin(dLng / 2) ** 2;
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // Reverse-geocode lat/lng -> short city/area + street address
+    async function reverseGeocodeAddress(lat, lng) {
+      if (window.google?.maps?.Geocoder) {
+        try {
+          const geocoder = new google.maps.Geocoder();
+          const res = await geocoder.geocode({ location: { lat, lng } });
+          if (res.results && res.results[0]) {
+            const r = res.results[0];
+            const comps = r.address_components || [];
+            const getComp = (type) => comps.find((c) => c.types.includes(type))?.long_name || '';
+            const city =
+              getComp('locality') ||
+              getComp('sublocality_level_1') ||
+              getComp('administrative_area_level_2') ||
+              'Your Location';
+            const shortAddr = r.formatted_address
+              .split(',')
+              .slice(0, 3)
+              .join(',')
+              .trim();
+            return { city, shortAddr, fullAddr: r.formatted_address };
+          }
+        } catch (err) {
+          console.warn('Google Geocoder fallback:', err.message);
+        }
+      }
+
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`
+        );
+        const data = await res.json();
+        const a = data.address || {};
+        const city = a.city || a.town || a.village || a.suburb || a.county || 'Your Location';
+        const shortAddr = [a.house_number, a.road, a.neighbourhood || a.suburb]
+          .filter(Boolean)
+          .join(', ') || (data.display_name || '').split(',').slice(0, 3).join(',').trim();
+        return { city, shortAddr, fullAddr: data.display_name || shortAddr };
+      } catch {
+        return { city: 'Pinned Location', shortAddr: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, fullAddr: '' };
+      }
+    }
+let globalLocAutocomplete = null;
+
+    function openChangeLocationConfirm() {
+      document.getElementById('changeLocationModal').classList.remove('hidden');
+    }
+
+    function closeChangeLocationConfirm() {
+      document.getElementById('changeLocationModal').classList.add('hidden');
+    }
+
+    function openLocationSearchOverlay() {
+      closeChangeLocationConfirm();
+      document.getElementById('overlayUnserviceableBar').classList.add('hidden');
+      document.getElementById('locationSearchOverlay').classList.remove('hidden');
+      const input = document.getElementById('globalLocationSearchInput');
+      if (input) {
+        input.value = '';
+        setTimeout(() => input.focus(), 100);
+      }
+      initGlobalLocationAutocomplete();
+    }
+
+    function closeLocationSearchOverlay() {
+      document.getElementById('locationSearchOverlay').classList.add('hidden');
+    }
+
+    function initGlobalLocationAutocomplete() {
+      const input = document.getElementById('globalLocationSearchInput');
+      if (!input || globalLocAutocomplete || !window.google?.maps?.places) return;
+
+      globalLocAutocomplete = new google.maps.places.Autocomplete(input, {
+        componentRestrictions: { country: 'in' },
+        fields: ['geometry', 'formatted_address', 'name', 'address_components']
+      });
+
+      globalLocAutocomplete.addListener('place_changed', () => {
+        const place = globalLocAutocomplete.getPlace();
+        if (!place.geometry || !place.geometry.location) return;
+        const lat = place.geometry.location.lat();
+        const lng = place.geometry.location.lng();
+        capturedCoords = { lat, lng };
+
+        const comps = place.address_components || [];
+        const getComp = (type) => comps.find((c) => c.types.includes(type))?.long_name || '';
+        const city =
+          getComp('locality') ||
+          getComp('sublocality_level_1') ||
+          getComp('administrative_area_level_2') ||
+          place.name ||
+          'Selected Location';
+        const fullAddr = place.formatted_address || place.name || '';
+        const distKm = getDistanceKm(HUB_CENTER.lat, HUB_CENTER.lng, lat, lng);
+        const isAvailable = distKm <= MAX_DELIVERY_KM;
+
+        updateLocationUI({ city, shortAddr: fullAddr, fullAddr, isAvailable, distKm });
+
+        const overlayBar = document.getElementById('overlayUnserviceableBar');
+        if (isAvailable) {
+          overlayBar.classList.add('hidden');
+          closeLocationSearchOverlay();
+        } else {
+          overlayBar.classList.remove('hidden');
+        }
+      });
+    }
+
+    function useCurrentGpsFromOverlay() {
+      fetchUserLocationOnLoad(true);
+      closeLocationSearchOverlay();
+    }
+
+    function updateLocationUI({ city, shortAddr, fullAddr, isAvailable, distKm, errorMsg }) {
+      const banner = document.getElementById('locationStatusBanner');
+      const bannerText = document.getElementById('bannerLocText');
+      const headerIcon = document.getElementById('headerLocIcon');
+      const headerCity = document.getElementById('headerLocCity');
+      const headerAddr = document.getElementById('headerLocAddr');
+
+      if (errorMsg) {
+        if (headerIcon) headerIcon.className = 'fa-solid fa-location-dot text-brand-red text-base shrink-0';
+        if (headerCity) headerCity.innerHTML = `<span>Select Location</span> <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>`;
+        if (headerAddr) headerAddr.innerText = 'Tap to choose delivery area';
+        if (banner) banner.classList.add('hidden');
+        return;
+      }
+
+      if (headerCity) {
+        headerCity.innerHTML = `<span class="truncate">${city}</span> <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 shrink-0"></i>`;
+      }
+      if (headerAddr) headerAddr.innerText = fullAddr || shortAddr;
+
+      if (banner && bannerText) {
+        banner.classList.remove('hidden');
+        if (isAvailable) {
+          banner.className = 'w-full px-4 py-2 text-xs font-bold text-center text-white bg-emerald-600';
+          bannerText.innerText = `Delivery available in ${city} (${distKm.toFixed(2)} km from our P.N. Patti hub)`;
+          if (headerIcon) headerIcon.className = 'fa-solid fa-location-dot text-emerald-600 text-base shrink-0';
+        } else {
+          banner.className = 'w-full px-4 py-2.5 text-xs font-bold text-center text-white bg-brand-red';
+          bannerText.innerText = "Sorry, we do not serve your area yet. We're working on it and hope to be able to serve you very soon!";
+          if (headerIcon) headerIcon.className = 'fa-solid fa-location-dot text-brand-red text-base shrink-0';
+        }
+      }
+    }
+    function fetchUserLocationOnLoad(forceRefresh = false) {
+      if (!navigator.geolocation) {
+        updateLocationUI({ errorMsg: 'Geolocation not supported' });
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          capturedCoords = { lat, lng };
+
+          const distKm = getDistanceKm(HUB_CENTER.lat, HUB_CENTER.lng, lat, lng);
+          const isAvailable = distKm <= MAX_DELIVERY_KM;
+          const addr = await reverseGeocodeAddress(lat, lng);
+
+          const addrHouse = document.getElementById('addrHouse');
+          if (addrHouse && (forceRefresh || !addrHouse.value.trim()) && addr.shortAddr) {
+            addrHouse.value = addr.shortAddr;
+          }
+
+          updateLocationUI({
+            city: addr.city,
+            shortAddr: addr.shortAddr,
+            fullAddr: addr.fullAddr,
+            isAvailable,
+            distKm
+          });
+        },
+        () => {
+          updateLocationUI({ errorMsg: 'Location permission denied' });
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: forceRefresh ? 0 : 300000 }
+      );
     }
 
     let deliveryCircle = null;
@@ -781,6 +1098,7 @@
       updateCartUI();
       await loadReviews();
       populateDeliverySlots();
+      fetchUserLocationOnLoad();
     });
 
     function navJump(cat) {
@@ -1034,7 +1352,6 @@
         alert(`${prod.name} (${prod.weight}) is currently Sold Out.`);
         return;
       }
-    
       const existing = cart.find((i) => i.productId === productId);
       if (existing) existing.quantity += 1;
       else cart.push({ productId: prod.id, name: prod.name, weight: prod.weight, price: prod.price, quantity: 1 });
@@ -1150,59 +1467,279 @@
       select.innerHTML = html;
     }
 
-    // ---------------- CHECKOUT ----------------
-    function proceedToCheckout() {
+    // ---------------- MULTI-STEP CHECKOUT & SAVED ADDRESSES ----------------
+    function setSaveAsTag(tag) {
+      selectedSaveAsTag = tag;
+      document.querySelectorAll('.tag-btn').forEach((btn) => {
+        const active = btn.dataset.tag === tag;
+        btn.className = active
+          ? 'tag-btn border border-brand-red text-brand-red bg-brand-soft px-3 py-1.5 rounded-full font-bold text-[11px]'
+          : 'tag-btn border border-slate-300 text-slate-600 px-3 py-1.5 rounded-full font-bold text-[11px]';
+      });
+    }
+
+    async function proceedToCheckout() {
       if (!cart.length) return;
       closeCartDrawer();
       if (!currentUser) return openAuthModal();
-      const phone = currentUser.phone && !currentUser.phone.startsWith('G-') ? currentUser.phone : '';
-      document.getElementById('addrPhone').value = phone;
-      populateDeliverySlots();
       document.getElementById('checkoutModal').classList.remove('hidden');
-      initCheckoutMap(capturedCoords.lat || HUB_CENTER.lat, capturedCoords.lng || HUB_CENTER.lng);
-      validateDeliveryRadius();
+      goToCheckoutStep(1);
+      await loadSavedAddresses();
     }
 
     function closeCheckoutModal() { document.getElementById('checkoutModal').classList.add('hidden'); }
     function closeSuccessModal() { document.getElementById('orderSuccessModal').classList.add('hidden'); }
 
+    async function loadSavedAddresses() {
+      const list = document.getElementById('savedAddressesList');
+      list.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">Loading saved addresses...</p>`;
+      try {
+        const res = await apiFetch('/addresses');
+        savedAddresses = res.addresses || [];
+        renderSavedAddresses();
+      } catch (err) {
+        list.innerHTML = `<p class="text-xs text-brand-red py-4 text-center">${err.message}</p>`;
+      }
+    }
+
+    function renderSavedAddresses() {
+      const list = document.getElementById('savedAddressesList');
+      const btn = document.getElementById('selectProceedBtn');
+
+      if (!savedAddresses.length) {
+        list.innerHTML = `<div class="border border-dashed border-slate-300 rounded-2xl p-6 text-center text-xs text-slate-500">No saved addresses yet. Click <b>Add new address</b> below.</div>`;
+        btn.disabled = true;
+        btn.className = 'bg-slate-300 text-white font-bold text-xs py-3 rounded-xl cursor-not-allowed transition';
+        return;
+      }
+
+      if (!savedAddresses.some((a) => a.id === selectedAddressId)) {
+        selectedAddressId = savedAddresses[0].id;
+      }
+
+      list.innerHTML = savedAddresses.map((a) => {
+        const selected = a.id === selectedAddressId;
+        const icon = a.saveAsTag === 'Work' ? 'fa-briefcase' : a.saveAsTag === 'Other' ? 'fa-location-dot' : 'fa-house';
+        return `
+          <div onclick="selectSavedAddress('${a.id}')"
+            class="border ${selected ? 'border-brand-red bg-brand-soft/40' : 'border-slate-200 bg-white'} rounded-2xl p-4 cursor-pointer transition flex items-start gap-3">
+            <input type="radio" name="savedAddrRadio" ${selected ? 'checked' : ''} class="mt-1 accent-brand-red" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-black text-sm text-slate-900"><i class="fa-solid ${icon} text-slate-600 mr-1.5"></i>${a.saveAsTag || 'Home'}</p>
+                <div class="flex items-center space-x-3 text-[11px] font-bold">
+                  <button type="button" onclick="event.stopPropagation(); deleteSavedAddress('${a.id}')" class="text-brand-red hover:underline">Delete</button>
+                  <button type="button" onclick="event.stopPropagation(); openAddAddressModal('${a.id}')" class="text-brand-red hover:underline">Edit</button>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">${a.house}${a.landmark ? ', ' + a.landmark : ''}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Mobile Number: <b>${a.receiverPhone}</b></p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      btn.disabled = false;
+      btn.className = 'bg-brand-red hover:bg-brand-dark text-white font-bold text-xs py-3 rounded-xl cursor-pointer transition';
+    }
+
+    function selectSavedAddress(id) {
+      selectedAddressId = id;
+      renderSavedAddresses();
+    }
+
+    function openAddAddressModal(editId = null) {
+      document.getElementById('addrFormError').classList.add('hidden');
+      const existing = editId ? savedAddresses.find((a) => a.id === editId) : null;
+      document.getElementById('addrModalTitle').innerText = existing ? 'Edit Address' : 'Add New Address';
+      document.getElementById('editAddressId').value = existing ? existing.id : '';
+      document.getElementById('addrHouse').value = existing ? existing.house : '';
+      document.getElementById('addrLandmark').value = existing ? (existing.landmark || '') : '';
+      document.getElementById('addrPhone').value = existing
+        ? existing.receiverPhone
+        : (currentUser?.phone && !currentUser.phone.startsWith('G-') ? currentUser.phone : '');
+      setSaveAsTag(existing?.saveAsTag || 'Home');
+
+      const lat = existing?.lat ?? capturedCoords.lat ?? HUB_CENTER.lat;
+      const lng = existing?.lng ?? capturedCoords.lng ?? HUB_CENTER.lng;
+      capturedCoords = { lat, lng };
+
+      document.getElementById('addressModal').classList.remove('hidden');
+      setTimeout(() => initCheckoutMap(lat, lng), 120);
+    }
+
+    function closeAddAddressModal() {
+      document.getElementById('addressModal').classList.add('hidden');
+    }
+
     function validateDeliveryRadius() {
       const alertEl = document.getElementById('pincodeAlert');
-      const btn = document.getElementById('placeOrderBtn');
-      if (!alertEl || !btn) return true;
+      if (!alertEl) return true;
 
       if (capturedCoords.lat == null || capturedCoords.lng == null) {
         alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
-        alertEl.innerHTML = '<i class="fa-solid fa-location-crosshairs mr-1"></i>Please pin your delivery location on the map (or tap Use GPS) to verify our 5 km delivery zone.';
+        alertEl.innerHTML = '<i class="fa-solid fa-location-crosshairs mr-1"></i>Please pin your delivery location on the map to verify our 5 km delivery zone.';
         alertEl.classList.remove('hidden');
-        btn.disabled = true;
-        btn.classList.add('opacity-50', 'cursor-not-allowed');
         return false;
       }
 
       const dist = getDistanceKm(HUB_CENTER.lat, HUB_CENTER.lng, capturedCoords.lat, capturedCoords.lng);
       if (dist <= MAX_DELIVERY_KM) {
         alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-        alertEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Delivery available! (${dist.toFixed(2)} km from our hub — within ${MAX_DELIVERY_KM} km zone)`;
+        alertEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Delivery available! (${dist.toFixed(2)} km from hub — within ${MAX_DELIVERY_KM} km zone)`;
         alertEl.classList.remove('hidden');
-        btn.disabled = false;
-        btn.classList.remove('opacity-50', 'cursor-not-allowed');
         return true;
       }
 
-      alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
-      alertEl.innerHTML = `<i class="fa-solid fa-clock mr-1"></i>Not Available • Coming Soon! Your location is <b>${dist.toFixed(2)} km</b> away. Currently we deliver only within <b>${MAX_DELIVERY_KM} km</b> of our P.N. Patti hub.`;
+      alertEl.className = 'rounded-xl px-3 py-2 text-[11px] font-bold bg-red-50 text-brand-red border border-red-200';
+      alertEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i>Delivery not available here (${dist.toFixed(2)} km away • Serving within ${MAX_DELIVERY_KM} km of P.N. Patti).`;
       alertEl.classList.remove('hidden');
-      btn.disabled = true;
-      btn.classList.add('opacity-50', 'cursor-not-allowed');
       return false;
     }
 
-    function validateServicePincode() { return validateDeliveryRadius(); }
+    document.getElementById('addressForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('addrFormError');
+      errEl.classList.add('hidden');
+
+      if (!validateDeliveryRadius()) {
+        errEl.innerText = 'Selected pin is outside our 5 km delivery zone.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const editId = document.getElementById('editAddressId').value;
+      const payload = {
+        house: document.getElementById('addrHouse').value.trim(),
+        landmark: document.getElementById('addrLandmark').value.trim(),
+        receiverPhone: document.getElementById('addrPhone').value.trim(),
+        saveAsTag: selectedSaveAsTag,
+        lat: capturedCoords.lat,
+        lng: capturedCoords.lng
+      };
+
+      try {
+        const res = editId
+          ? await apiFetch(`/addresses/${editId}`, { method: 'PATCH', body: JSON.stringify(payload) })
+          : await apiFetch('/addresses', { method: 'POST', body: JSON.stringify(payload) });
+        selectedAddressId = res.address.id;
+        closeAddAddressModal();
+        await loadSavedAddresses();
+      } catch (err) {
+        errEl.innerText = err.message;
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    async function deleteSavedAddress(id) {
+      if (!confirm('Delete this saved address?')) return;
+      try {
+        await apiFetch(`/addresses/${id}`, { method: 'DELETE' });
+        if (selectedAddressId === id) selectedAddressId = null;
+        await loadSavedAddresses();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function goToCheckoutStep(step) {
+      const addr = savedAddresses.find((a) => a.id === selectedAddressId);
+      if (step >= 2 && !addr) {
+        document.getElementById('step1Error').innerText = 'Please select or add a delivery address.';
+        document.getElementById('step1Error').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('step1Error').classList.add('hidden');
+
+      [1, 2, 3].forEach((n) => {
+        document.getElementById(`checkoutStep${n}`).classList.toggle('hidden', n !== step);
+        const dot = document.getElementById(`stepDot${n}`);
+        const wrap = document.getElementById(`stepper${n}`);
+        wrap.classList.toggle('opacity-50', n > step);
+        if (n < step) {
+          dot.className = 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5';
+          dot.innerHTML = '<i class="fa-solid fa-check"></i>';
+        } else if (n === step) {
+          dot.className = 'w-5 h-5 rounded-full bg-brand-red text-white flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5';
+          dot.innerText = n;
+        } else {
+          dot.className = 'w-5 h-5 rounded-full bg-slate-300 text-white flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5';
+          dot.innerText = n;
+        }
+      });
+
+      document.getElementById('changeAddrBtn').classList.toggle('hidden', step === 1);
+      if (addr) {
+        document.getElementById('stepperAddrText').innerText = `${addr.saveAsTag}: ${addr.house}`;
+      }
+
+      if (step === 2) {
+        populateDeliverySlots();
+        document.getElementById('stepperSummaryText').innerText = `${cart.length} item(s) in 1 shipment`;
+        document.getElementById('checkoutSummaryItems').innerHTML = cart.map((i) => `
+          <div class="flex items-center justify-between pt-2 first:pt-0 text-xs">
+            <div>
+              <p class="font-bold text-slate-900">${i.name} (${i.weight})</p>
+              <p class="text-[11px] text-slate-500">₹${i.price} × ${i.quantity}</p>
+            </div>
+            <span class="font-black text-slate-900">₹${i.price * i.quantity}</span>
+          </div>
+        `).join('');
+      }
+
+      if (step === 3) {
+        document.getElementById('step3Total').innerText = document.getElementById('billTotal').innerText;
+      }
+    }
+
+    async function submitCheckoutOrder() {
+      const errEl = document.getElementById('checkoutError');
+      errEl.classList.add('hidden');
+      const addr = savedAddresses.find((a) => a.id === selectedAddressId);
+      if (!addr) return goToCheckoutStep(1);
+
+      const btn = document.getElementById('placeOrderBtn');
+      btn.disabled = true;
+      btn.innerText = 'Placing Order...';
+
+      try {
+        const { order } = await apiFetch('/orders', {
+          method: 'POST',
+          body: JSON.stringify({
+            address: {
+              house: addr.house,
+              floor: addr.floor || '',
+              landmark: addr.landmark || '',
+              receiverPhone: addr.receiverPhone,
+              lat: addr.lat,
+              lng: addr.lng
+            },
+            items: cart.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+            slot: document.getElementById('addrSlot').value,
+            paymentMode: 'COD',
+            couponCode: appliedCoupon
+          })
+        });
+
+        cart = [];
+        appliedCoupon = '';
+        saveCart();
+        closeCheckoutModal();
+        document.getElementById('successOrderNumber').innerText = `#${order.orderNumber}`;
+        document.getElementById('successOrderTotal').innerText = `Total: ₹${order.totalAmount} • Cash on Delivery`;
+        document.getElementById('orderSuccessModal').classList.remove('hidden');
+      } catch (err) {
+        errEl.innerText = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Place Order (COD)';
+      }
+    }
 
     function initCheckoutMap(lat = HUB_CENTER.lat, lng = HUB_CENTER.lng) {
       if (!mapInstance) {
-        mapInstance = L.map('checkoutMap', { zoomControl: true }).setView([lat, lng], 13);
+        mapInstance = L.map('checkoutMap', { zoomControl: true }).setView([lat, lng], 14);
         currentTileLayer = L.tileLayer(GOOGLE_TILES.hybrid, {
           maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '© Google'
         }).addTo(mapInstance);
@@ -1225,7 +1762,7 @@
           validateDeliveryRadius();
         });
       } else {
-        mapInstance.setView([lat, lng], 14);
+        mapInstance.setView([lat, lng], 15);
         mapMarker.setLatLng([lat, lng]);
       }
 
@@ -1273,9 +1810,12 @@
       }
       el.innerText = 'Fetching high-accuracy GPS location...';
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
+        async (pos) => {
           capturedCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           el.innerText = `Pinned: ${capturedCoords.lat.toFixed(6)}, ${capturedCoords.lng.toFixed(6)}`;
+          const addr = await reverseGeocodeAddress(capturedCoords.lat, capturedCoords.lng);
+          const houseInput = document.getElementById('addrHouse');
+          if (houseInput && addr.shortAddr) houseInput.value = addr.shortAddr;
           initCheckoutMap(capturedCoords.lat, capturedCoords.lng);
         },
         (err) => {
@@ -1285,57 +1825,6 @@
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
       );
     }
-
-    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errEl = document.getElementById('checkoutError');
-      errEl.classList.add('hidden');
-
-      if (!validateDeliveryRadius()) {
-        errEl.innerText = 'Not Available • Coming Soon! Currently we deliver only within 5 km of our hub.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      const pin = (document.getElementById('addrPincode').value || '').trim();
-      const btn = document.getElementById('placeOrderBtn');
-      btn.disabled = true;
-      btn.innerText = 'Saving Order...';
-
-      try {
-        const landmarkRaw = document.getElementById('addrLandmark').value.trim();
-        const { order } = await apiFetch('/orders', {
-          method: 'POST',
-          body: JSON.stringify({
-            address: {
-              house: document.getElementById('addrHouse').value.trim(),
-              floor: document.getElementById('addrFloor').value.trim(),
-              landmark: [landmarkRaw, `Pincode: ${pin}`].filter(Boolean).join(' • '),
-              receiverPhone: document.getElementById('addrPhone').value.trim(),
-              lat: capturedCoords.lat,
-              lng: capturedCoords.lng
-            },
-            items: cart.map((i) => ({ productId: i.productId, quantity: i.quantity })),
-            slot: document.getElementById('addrSlot').value,
-            paymentMode: document.getElementById('addrPayment').value,
-            couponCode: appliedCoupon
-          })
-        });
-
-        cart = [];
-        appliedCoupon = '';
-        saveCart();
-        closeCheckoutModal();
-        document.getElementById('successOrderNumber').innerText = `#${order.orderNumber}`;
-        document.getElementById('successOrderTotal').innerText = `Total: ₹${order.totalAmount} • ${order.paymentMode}`;
-        document.getElementById('orderSuccessModal').classList.remove('hidden');
-      } catch (err) {
-        errEl.innerText = err.message;
-        errEl.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'Place Order';
-      }
-    });
 
     // ---------------- AUTH MODAL ----------------
     function setAuthMode(mode) {
