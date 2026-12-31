@@ -1018,6 +1018,8 @@ let deliveryCircle = null;
           class="card-enter product-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col ${isSoldOut ? 'opacity-80' : ''}">
           <div class="relative overflow-hidden">
             <img src="${p.imageUrl || 'https://via.placeholder.com/400x260'}" alt="${p.name}"
+              loading="lazy"
+              decoding="async"
               class="w-full h-40 object-cover bg-slate-100 transition duration-500 ${isSoldOut ? 'grayscale-[45%]' : 'hover:scale-105'}" />
             ${isSoldOut
               ? `<span class="absolute top-2.5 right-2.5 bg-slate-900/90 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm">
