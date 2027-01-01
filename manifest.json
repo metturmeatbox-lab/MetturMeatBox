@@ -1,0 +1,21 @@
+{
+  "name": "Mettur MeatBox",
+  "short_name": "MeatBox",
+  "description": "Fresh fish, mutton, chicken, and egg delivery in P.N. Patti, Mettur.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#D11243",
+  "icons": [
+    {
+      "src": "./logo.webp",
+      "sizes": "192x192",
+      "type": "image/webp"
+    },
+    {
+      "src": "./logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}
