@@ -2439,18 +2439,22 @@ let globalLocAutocomplete = null;
     closeBtn.addEventListener('click', dismissBanner);
   })();
 </script>
-  <script>
+ <script>
   (function () {
     const mobileLocBar = document.getElementById('mobileLocationBar');
     if (!mobileLocBar) return;
 
+    let isHidden = false;
+
     function toggleMobileLocOnScroll() {
-      if (window.scrollY > 40) {
-        // Hide smoothly when scrolled down
+      const y = window.scrollY || document.documentElement.scrollTop;
+
+      if (!isHidden && y > 90) {
+        isHidden = true;
         mobileLocBar.classList.remove('max-h-20', 'opacity-100');
         mobileLocBar.classList.add('max-h-0', 'opacity-0', 'pointer-events-none', '-mb-2');
-      } else {
-        // Show when back at the top
+      } else if (isHidden && y < 15) {
+        isHidden = false;
         mobileLocBar.classList.remove('max-h-0', 'opacity-0', 'pointer-events-none', '-mb-2');
         mobileLocBar.classList.add('max-h-20', 'opacity-100');
       }
