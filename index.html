@@ -283,8 +283,21 @@
       </div>
     </div>
 
-    <!-- Mobile Search + Quick Actions -->
+  <!-- Mobile Location + Search + Quick Actions -->
     <div class="md:hidden px-4 pb-3 space-y-2">
+      <!-- Mobile Location Selector -->
+      <button type="button" onclick="openChangeLocationConfirm()"
+        class="w-full flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-left">
+        <div class="flex items-center gap-2 min-w-0">
+          <i id="headerLocIconMobile" class="fa-solid fa-location-dot text-brand-red text-sm shrink-0"></i>
+          <div class="min-w-0 leading-tight">
+            <p id="headerLocCityMobile" class="text-xs font-black text-slate-900 truncate">Detecting...</p>
+            <p id="headerLocAddrMobile" class="text-[10px] text-slate-500 truncate">Tap to change delivery area</p>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0"></i>
+      </button>
+
       <div class="relative w-full">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
         <input id="searchInputMobile" type="text" placeholder="Search fresh fish, mutton, chicken..."
@@ -1139,17 +1152,27 @@ let globalLocAutocomplete = null;
       closeLocationSearchOverlay();
     }
 
-    function updateLocationUI({ city, shortAddr, fullAddr, isAvailable, distKm, errorMsg }) {
+   function updateLocationUI({ city, shortAddr, fullAddr, isAvailable, distKm, errorMsg }) {
       const banner = document.getElementById('locationStatusBanner');
       const bannerText = document.getElementById('bannerLocText');
+
       const headerIcon = document.getElementById('headerLocIcon');
       const headerCity = document.getElementById('headerLocCity');
       const headerAddr = document.getElementById('headerLocAddr');
+
+      const headerIconMob = document.getElementById('headerLocIconMobile');
+      const headerCityMob = document.getElementById('headerLocCityMobile');
+      const headerAddrMob = document.getElementById('headerLocAddrMobile');
 
       if (errorMsg) {
         if (headerIcon) headerIcon.className = 'fa-solid fa-location-dot text-brand-red text-base shrink-0';
         if (headerCity) headerCity.innerHTML = `<span>Select Location</span> <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>`;
         if (headerAddr) headerAddr.innerText = 'Tap to choose delivery area';
+
+        if (headerIconMob) headerIconMob.className = 'fa-solid fa-location-dot text-brand-red text-sm shrink-0';
+        if (headerCityMob) headerCityMob.innerText = 'Select Location';
+        if (headerAddrMob) headerAddrMob.innerText = 'Tap to choose delivery area';
+
         if (banner) banner.classList.add('hidden');
         return;
       }
@@ -1159,16 +1182,21 @@ let globalLocAutocomplete = null;
       }
       if (headerAddr) headerAddr.innerText = fullAddr || shortAddr;
 
+      if (headerCityMob) headerCityMob.innerText = city;
+      if (headerAddrMob) headerAddrMob.innerText = fullAddr || shortAddr;
+
       if (banner && bannerText) {
         banner.classList.remove('hidden');
         if (isAvailable) {
-          banner.className = 'w-full px-4 py-2 text-xs font-bold text-center text-white bg-emerald-600';
+          banner.className = 'w-full px-4 py-2 text-xs font-bold text-center leading-snug whitespace-normal break-words text-white bg-emerald-600';
           bannerText.innerText = `Delivery available in ${city} (${distKm.toFixed(2)} km from our P.N. Patti hub)`;
           if (headerIcon) headerIcon.className = 'fa-solid fa-location-dot text-emerald-600 text-base shrink-0';
+          if (headerIconMob) headerIconMob.className = 'fa-solid fa-location-dot text-emerald-600 text-sm shrink-0';
         } else {
-          banner.className = 'w-full px-4 py-2.5 text-xs font-bold text-center text-white bg-brand-red';
+          banner.className = 'w-full px-4 py-2.5 text-xs font-bold text-center leading-snug whitespace-normal break-words text-white bg-brand-red';
           bannerText.innerText = "Sorry, we do not serve your area yet. We're working on it and hope to be able to serve you very soon!";
           if (headerIcon) headerIcon.className = 'fa-solid fa-location-dot text-brand-red text-base shrink-0';
+          if (headerIconMob) headerIconMob.className = 'fa-solid fa-location-dot text-brand-red text-sm shrink-0';
         }
       }
     }
