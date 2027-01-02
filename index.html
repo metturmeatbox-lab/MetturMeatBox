@@ -374,59 +374,126 @@
   </div>
 
   <!-- HERO BANNER -->
-  <section class="hero-warm-bg border-b border-amber-100/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-      <!-- Left Content -->
-      <div class="lg:col-span-6 space-y-5">
-        <h2 class="text-2xl sm:text-4xl lg:text-[40px] font-black text-brand-navy leading-[1.12] tracking-tight">
-          FRESH FISH, MUTTON &amp; CHICKEN DELIVERED TO YOUR DOORSTEP IN METTUR
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed max-w-lg">
-          100% Fresh &bull; Hygienically Cleaned &amp; Packed &bull; Fast Home Delivery from Mettur Dam &amp; Local Farms (P.N. Patti, 636402)
-        </p>
+  <!-- HERO BANNER SLIDESHOW (English + Tamil) -->
+  <section id="heroSlideshow" class="hero-warm-bg border-b border-amber-100/80 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 relative">
 
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <button onclick="document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' })"
-            class="bg-brand-red hover:bg-brand-dark text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-lg shadow-sm active:scale-95 transition">
-            Order Now
-          </button>
-          <button onclick="document.getElementById('categorySection')?.scrollIntoView({ behavior: 'smooth' })"
-            class="bg-transparent hover:bg-white/60 text-brand-navy border border-slate-400 text-xs sm:text-sm font-bold px-6 py-2.5 rounded-lg transition">
-            Explore Categories
-          </button>
+      <!-- SLIDE 1: ENGLISH -->
+      <div class="hero-slide grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Content -->
+        <div class="lg:col-span-6 space-y-5">
+          <h2 class="text-2xl sm:text-4xl lg:text-[40px] font-black text-brand-navy leading-[1.12] tracking-tight">
+            FRESH FISH, MUTTON &amp; CHICKEN DELIVERED TO YOUR DOORSTEP IN METTUR
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed max-w-lg">
+            100% Fresh &bull; Hygienically Cleaned &amp; Packed &bull; Fast Home Delivery from Mettur Dam &amp; Local Farms (P.N. Patti, 636402)
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' })"
+              class="bg-brand-red hover:bg-brand-dark text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-lg shadow-sm active:scale-95 transition">
+              Order Now
+            </button>
+            <button onclick="document.getElementById('categorySection')?.scrollIntoView({ behavior: 'smooth' })"
+              class="bg-transparent hover:bg-white/60 text-brand-navy border border-slate-400 text-xs sm:text-sm font-bold px-6 py-2.5 rounded-lg transition">
+              Explore Categories
+            </button>
+          </div>
+
+          <!-- Inline Trust Badges -->
+          <div class="grid grid-cols-3 gap-3 pt-4 border-t border-amber-900/10 max-w-lg">
+            <div class="flex items-start space-x-2">
+              <i class="fa-solid fa-star text-amber-500 text-sm mt-0.5"></i>
+              <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">Mettur's Most</b>Trusted Meat Store</p>
+            </div>
+            <div class="flex items-start space-x-2">
+              <i class="fa-solid fa-truck-fast text-brand-red text-sm mt-0.5"></i>
+              <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">Free Delivery</b>on orders above ₹499</p>
+            </div>
+            <div class="flex items-start space-x-2">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-sm mt-0.5"></i>
+              <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">100% Fresh</b>&amp; Hygienically Cut</p>
+            </div>
+          </div>
         </div>
 
-        <!-- Inline Trust Badges -->
-        <div class="grid grid-cols-3 gap-3 pt-4 border-t border-amber-900/10 max-w-lg">
-          <div class="flex items-start space-x-2">
-            <i class="fa-solid fa-star text-amber-500 text-sm mt-0.5"></i>
-            <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">Mettur's Most</b>Trusted Meat Store</p>
+        <!-- Right Hero Visual -->
+        <div class="lg:col-span-6 relative">
+          <div class="rounded-3xl overflow-hidden shadow-lg border-4 border-white bg-white">
+            <img
+              src="https://metturmeatbox.in/slide1.webp"
+              onerror="this.src='https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=80'"
+              alt="Mettur MeatBox Fresh Cuts"
+              class="w-full h-64 sm:h-80 lg:h-[340px] object-cover"
+            />
           </div>
-          <div class="flex items-start space-x-2">
-            <i class="fa-solid fa-truck-fast text-brand-red text-sm mt-0.5"></i>
-            <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">Free Delivery</b>on orders above ₹499</p>
-          </div>
-          <div class="flex items-start space-x-2">
-            <i class="fa-solid fa-circle-check text-emerald-600 text-sm mt-0.5"></i>
-            <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">100% Fresh</b>&amp; Hygienically Cut</p>
+          <div class="hidden sm:flex items-center space-x-2 bg-white border border-slate-200 shadow-md rounded-xl px-3.5 py-2 absolute -bottom-4 left-4">
+            <span class="bg-brand-soft text-brand-red text-[10px] font-black px-2 py-0.5 rounded-md">OFFER</span>
+            <span class="text-xs font-bold text-slate-800">Use code <b class="text-brand-red">20FLAT</b> for ₹50 Off (₹249+)</span>
           </div>
         </div>
       </div>
 
-      <!-- Right Hero Visual -->
-      <div class="lg:col-span-6 relative">
-        <div class="rounded-3xl overflow-hidden shadow-lg border-4 border-white bg-white">
-          <img
-            src="https://metturmeatbox.in/slide1.webp"
-            onerror="this.src='https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=80'"
-            alt="Mettur MeatBox Fresh Cuts"
-            class="w-full h-64 sm:h-80 lg:h-[340px] object-cover"
-          />
+      <!-- SLIDE 2: TAMIL -->
+      <div class="hero-slide hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Content (Tamil) -->
+        <div class="lg:col-span-6 space-y-5">
+          <h2 class="text-xl sm:text-3xl lg:text-[32px] font-black text-brand-navy leading-[1.3] tracking-tight">
+            புதிய மீன், மட்டன் &amp; சிக்கன் — மேட்டூரில் உங்கள் வீட்டு வாசலுக்கு நேரடி டெலிவரி
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed max-w-lg">
+            100% புதியது &bull; சுத்தமாக சுத்தம் செய்யப்பட்டு பேக் செய்யப்பட்டது &bull; மேட்டூர் அணை மீன் &amp; உள்ளூர் பண்ணைகளில் இருந்து விரைவான வீட்டு டெலிவரி (P.N. Patti, 636402)
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' })"
+              class="bg-brand-red hover:bg-brand-dark text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-lg shadow-sm active:scale-95 transition">
+              இப்போது ஆர்டர் செய்க
+            </button>
+            <button onclick="document.getElementById('categorySection')?.scrollIntoView({ behavior: 'smooth' })"
+              class="bg-transparent hover:bg-white/60 text-brand-navy border border-slate-400 text-xs sm:text-sm font-bold px-6 py-2.5 rounded-lg transition">
+              வகைகளைப் பார்க்க
+            </button>
+          </div>
+
+          <!-- Inline Trust Badges (Tamil) -->
+          <div class="grid grid-cols-3 gap-3 pt-4 border-t border-amber-900/10 max-w-lg">
+            <div class="flex items-start space-x-2">
+              <i class="fa-solid fa-star text-amber-500 text-sm mt-0.5"></i>
+              <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">மேட்டூரின்</b>நம்பகமான இறைச்சி கடை</p>
+            </div>
+            <div class="flex items-start space-x-2">
+              <i class="fa-solid fa-truck-fast text-brand-red text-sm mt-0.5"></i>
+              <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">இலவச டெலிவரி</b>₹499-க்கு மேல்</p>
+            </div>
+            <div class="flex items-start space-x-2">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-sm mt-0.5"></i>
+              <p class="text-[11px] leading-tight text-slate-700"><b class="text-brand-navy block">100% புதியது</b>சுத்தமான வெட்டு</p>
+            </div>
+          </div>
         </div>
-        <div class="hidden sm:flex items-center space-x-2 bg-white border border-slate-200 shadow-md rounded-xl px-3.5 py-2 absolute -bottom-4 left-4">
-          <span class="bg-brand-soft text-brand-red text-[10px] font-black px-2 py-0.5 rounded-md">OFFER</span>
-          <span class="text-xs font-bold text-slate-800">Use code <b class="text-brand-red">20FLAT</b> for ₹50 Off (₹249+)</span>
+
+        <!-- Right Hero Visual -->
+        <div class="lg:col-span-6 relative">
+          <div class="rounded-3xl overflow-hidden shadow-lg border-4 border-white bg-white">
+            <img
+              src="https://metturmeatbox.in/slide1.webp"
+              onerror="this.src='https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=80'"
+              alt="மேட்டூர் மீட்பாக்ஸ் புதிய இறைச்சி மற்றும் மீன்"
+              class="w-full h-64 sm:h-80 lg:h-[340px] object-cover"
+            />
+          </div>
+          <div class="hidden sm:flex items-center space-x-2 bg-white border border-slate-200 shadow-md rounded-xl px-3.5 py-2 absolute -bottom-4 left-4">
+            <span class="bg-brand-soft text-brand-red text-[10px] font-black px-2 py-0.5 rounded-md">சலுகை</span>
+            <span class="text-xs font-bold text-slate-800"><b class="text-brand-red">20FLAT</b> குறியீட்டுடன் ₹50 தள்ளுபடி (₹249+)</span>
+          </div>
         </div>
+      </div>
+
+      <!-- SLIDER DOTS -->
+      <div class="flex items-center justify-center gap-2 mt-7 sm:mt-8">
+        <button type="button" onclick="setHeroSlide(0)" class="hero-dot h-2 w-6 rounded-full bg-brand-red transition-all" aria-label="English slide"></button>
+        <button type="button" onclick="setHeroSlide(1)" class="hero-dot h-2 w-2 rounded-full bg-slate-300 hover:bg-slate-400 transition-all" aria-label="Tamil slide"></button>
       </div>
     </div>
   </section>
@@ -2462,6 +2529,43 @@ let globalLocAutocomplete = null;
 
     window.addEventListener('scroll', toggleMobileLocOnScroll, { passive: true });
     toggleMobileLocOnScroll();
+  })();
+</script>
+  <script>
+  (function () {
+    const slides = document.querySelectorAll('#heroSlideshow .hero-slide');
+    const dots = document.querySelectorAll('#heroSlideshow .hero-dot');
+    const container = document.getElementById('heroSlideshow');
+    if (slides.length < 2) return;
+
+    let currentSlide = 0;
+    let slideTimer = null;
+
+    window.setHeroSlide = function (index) {
+      currentSlide = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('hidden', i !== currentSlide));
+      dots.forEach((d, i) => {
+        d.className = i === currentSlide
+          ? 'hero-dot h-2 w-6 rounded-full bg-brand-red transition-all'
+          : 'hero-dot h-2 w-2 rounded-full bg-slate-300 hover:bg-slate-400 transition-all';
+      });
+    };
+
+    function startAutoSlide() {
+      stopAutoSlide();
+      slideTimer = setInterval(() => window.setHeroSlide(currentSlide + 1), 5000);
+    }
+
+    function stopAutoSlide() {
+      if (slideTimer) clearInterval(slideTimer);
+    }
+
+    if (container) {
+      container.addEventListener('mouseenter', stopAutoSlide);
+      container.addEventListener('mouseleave', startAutoSlide);
+    }
+
+    startAutoSlide();
   })();
 </script>
 </body>
