@@ -284,19 +284,21 @@
     </div>
 
   <!-- Mobile Location + Search + Quick Actions -->
-    <div class="md:hidden px-4 pb-3 space-y-2">
-      <!-- Mobile Location Selector -->
-      <button type="button" onclick="openChangeLocationConfirm()"
-        class="w-full flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-left">
-        <div class="flex items-center gap-2 min-w-0">
-          <i id="headerLocIconMobile" class="fa-solid fa-location-dot text-brand-red text-sm shrink-0"></i>
-          <div class="min-w-0 leading-tight">
-            <p id="headerLocCityMobile" class="text-xs font-black text-slate-900 truncate">Detecting...</p>
-            <p id="headerLocAddrMobile" class="text-[10px] text-slate-500 truncate">Tap to change delivery area</p>
+  <div class="md:hidden px-4 pb-3 space-y-2">
+      <!-- Mobile Location Selector (hides on scroll) -->
+      <div id="mobileLocationBar" class="overflow-hidden transition-all duration-200 max-h-20 opacity-100">
+        <button type="button" onclick="openChangeLocationConfirm()"
+          class="w-full flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <i id="headerLocIconMobile" class="fa-solid fa-location-dot text-brand-red text-sm shrink-0"></i>
+            <div class="min-w-0 leading-tight">
+              <p id="headerLocCityMobile" class="text-xs font-black text-slate-900 truncate">Detecting...</p>
+              <p id="headerLocAddrMobile" class="text-[10px] text-slate-500 truncate">Tap to change delivery area</p>
+            </div>
           </div>
-        </div>
-        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0"></i>
-      </button>
+          <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0"></i>
+        </button>
+      </div>
 
       <div class="relative w-full">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -2435,6 +2437,27 @@ let globalLocAutocomplete = null;
 
     continueBtn.addEventListener('click', dismissBanner);
     closeBtn.addEventListener('click', dismissBanner);
+  })();
+</script>
+  <script>
+  (function () {
+    const mobileLocBar = document.getElementById('mobileLocationBar');
+    if (!mobileLocBar) return;
+
+    function toggleMobileLocOnScroll() {
+      if (window.scrollY > 40) {
+        // Hide smoothly when scrolled down
+        mobileLocBar.classList.remove('max-h-20', 'opacity-100');
+        mobileLocBar.classList.add('max-h-0', 'opacity-0', 'pointer-events-none', '-mb-2');
+      } else {
+        // Show when back at the top
+        mobileLocBar.classList.remove('max-h-0', 'opacity-0', 'pointer-events-none', '-mb-2');
+        mobileLocBar.classList.add('max-h-20', 'opacity-100');
+      }
+    }
+
+    window.addEventListener('scroll', toggleMobileLocOnScroll, { passive: true });
+    toggleMobileLocOnScroll();
   })();
 </script>
 </body>
