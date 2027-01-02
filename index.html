@@ -1201,10 +1201,17 @@ let globalLocAutocomplete = null;
       }
     }
     function fetchUserLocationOnLoad(forceRefresh = false) {
+      const mobileSub = document.getElementById('headerLocAddrMobile');
+      const desktopSub = document.getElementById('headerLocAddr');
+
       if (!navigator.geolocation) {
         updateLocationUI({ errorMsg: 'Geolocation not supported' });
+        if (mobileSub) mobileSub.innerText = 'Geolocation not supported on this browser';
         return;
       }
+
+      if (mobileSub) mobileSub.innerText = 'Fetching GPS...';
+      if (desktopSub) desktopSub.innerText = 'Fetching GPS...';
 
       const onSuccess = async (pos) => {
         const lat = pos.coords.latitude;
@@ -1229,20 +1236,29 @@ let globalLocAutocomplete = null;
         });
       };
 
-      const onError = () => {
-        // Fallback: retry with faster low-accuracy (network/Wi-Fi) location
-        navigator.geolocation.getCurrentPosition(
-          onSuccess,
-          () => {
-            updateLocationUI({ errorMsg: 'Location permission denied' });
-          },
-          { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
-        );
+      const onFail = (err) => {
+        updateLocationUI({ errorMsg: err.message });
+        const label = `Error ${err.code}: ${err.message} (Tap to retry)`;
+        if (mobileSub) mobileSub.innerText = label;
+        if (desktopSub) desktopSub.innerText = label;
       };
 
+      // First try high accuracy GPS
       navigator.geolocation.getCurrentPosition(
         onSuccess,
-        onError,
+        (err) => {
+          // If permission itself is denied, don't retry
+          if (err.code === 1) {
+            onFail(err);
+            return;
+          }
+          // Otherwise retry with faster Wi-Fi / mobile-data location
+          navigator.geolocation.getCurrentPosition(
+            onSuccess,
+            onFail,
+            { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 }
+          );
+        },
         { enableHighAccuracy: true, timeout: 8000, maximumAge: forceRefresh ? 0 : 300000 }
       );
     }
