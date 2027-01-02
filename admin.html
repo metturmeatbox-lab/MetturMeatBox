@@ -55,7 +55,7 @@
           </div>
           <div>
             <h1 class="text-sm sm:text-base font-black leading-none">Mettur MeatBox — Admin</h1>
-            <p class="text-[11px] text-slate-500">Orders, Payments, Products, Notifications & Live Delivery Map</p>
+            <p class="text-[11px] text-slate-500">Orders, Payments, Products & Live Delivery Map</p>
           </div>
         </div>
         <div class="flex items-center space-x-2">
@@ -91,10 +91,6 @@
         <button id="tabTrackingBtn" onclick="switchTab('tracking')"
           class="bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition">
           <i class="fa-solid fa-motorcycle mr-1"></i> Live Tracking
-        </button>
-        <button id="tabNotificationsBtn" onclick="switchTab('notifications')"
-          class="bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition">
-          <i class="fa-solid fa-bullhorn mr-1"></i> Notifications
         </button>
       </div>
     </header>
@@ -361,61 +357,6 @@
           <div class="lg:col-span-2">
             <div id="live-map" class="w-full h-[540px] bg-slate-100"></div>
           </div>
-        </div>
-      </section>
-
-      <!-- ================= NOTIFICATIONS / BROADCAST SECTION ================= -->
-      <section id="notificationsSection" class="hidden bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-        <div class="p-5 border-b border-slate-200">
-          <h2 class="text-sm sm:text-base font-black text-slate-900">
-            <i class="fa-solid fa-bullhorn text-brand-red mr-1.5"></i>Send Custom Offer / Announcement
-          </h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">
-            Broadcast promotional push notifications to all subscribed customers via Firebase Cloud Messaging (FCM).
-          </p>
-        </div>
-
-        <div class="p-5 space-y-5">
-          <!-- Quick Offer Templates -->
-          <div class="flex flex-wrap items-center gap-2 text-[11px]">
-            <span class="font-bold text-slate-500 mr-1">Quick Templates:</span>
-            <button type="button"
-              onclick="fillBroadcastTemplate('Weekend Fish Offer! 🐟', 'Fresh Mettur Dam fish arrived! Use code 20FLAT for ₹50 off orders ₹249+.')"
-              class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-lg transition">
-              Weekend Fish
-            </button>
-            <button type="button"
-              onclick="fillBroadcastTemplate('Fresh Salem Mutton! 🥩', 'Same-day mutton slots open till 4:00 PM. Order now for 45–60 min delivery!')"
-              class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-lg transition">
-              Mutton Slot
-            </button>
-            <button type="button"
-              onclick="fillBroadcastTemplate('Sunday Nattukozhi Special! 🍗', 'Farm-fresh Nattukozhi & broiler cuts cleaned & delivered to your doorstep in Mettur.')"
-              class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-lg transition">
-              Sunday Chicken
-            </button>
-          </div>
-
-          <form id="broadcastForm" class="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
-            <div class="md:col-span-4">
-              <label class="block font-bold text-slate-700 mb-1">Notification Title *</label>
-              <input id="bcTitle" type="text" required placeholder="e.g., Weekend Fish Offer!"
-                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 outline-none focus:border-brand-red" />
-            </div>
-            <div class="md:col-span-6">
-              <label class="block font-bold text-slate-700 mb-1">Message *</label>
-              <input id="bcBody" type="text" required placeholder="e.g., Fresh Mettur Dam fish! Use code 20FLAT for ₹50 off."
-                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 outline-none focus:border-brand-red" />
-            </div>
-            <div class="md:col-span-2 flex items-end">
-              <button type="submit" id="bcSendBtn"
-                class="w-full bg-brand-red hover:bg-brand-dark text-white font-bold py-2.5 px-4 rounded-xl transition">
-                <i class="fa-solid fa-paper-plane mr-1"></i> Send Now
-              </button>
-            </div>
-          </form>
-
-          <p id="bcStatus" class="hidden text-xs font-bold"></p>
         </div>
       </section>
     </main>
@@ -705,7 +646,6 @@
       document.getElementById('paymentsSection').classList.toggle('hidden', tab !== 'payments');
       document.getElementById('productsSection').classList.toggle('hidden', tab !== 'products');
       document.getElementById('trackingSection').classList.toggle('hidden', tab !== 'tracking');
-      document.getElementById('notificationsSection').classList.toggle('hidden', tab !== 'notifications');
 
       const activeCls = 'bg-brand-red text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition';
       const idleCls = 'bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition';
@@ -713,7 +653,6 @@
       document.getElementById('tabPaymentsBtn').className = tab === 'payments' ? activeCls : idleCls;
       document.getElementById('tabProductsBtn').className = tab === 'products' ? activeCls : idleCls;
       document.getElementById('tabTrackingBtn').className = tab === 'tracking' ? activeCls : idleCls;
-      document.getElementById('tabNotificationsBtn').className = tab === 'notifications' ? activeCls : idleCls;
 
       if (tab === 'payments') renderPaymentsDashboard();
       if (tab === 'orders') renderOrdersTable();
@@ -1447,43 +1386,6 @@
         }
       );
     }
-
-    // ---------------- NOTIFICATIONS / BROADCAST ----------------
-    function fillBroadcastTemplate(title, body) {
-      document.getElementById('bcTitle').value = title;
-      document.getElementById('bcBody').value = body;
-      document.getElementById('bcStatus').classList.add('hidden');
-    }
-
-    document.getElementById('broadcastForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('bcSendBtn');
-      const status = document.getElementById('bcStatus');
-      const title = document.getElementById('bcTitle').value.trim();
-      const body = document.getElementById('bcBody').value.trim();
-
-      btn.disabled = true;
-      btn.innerText = 'Sending...';
-      status.classList.add('hidden');
-
-      try {
-        const res = await apiFetch('/notifications/broadcast', {
-          method: 'POST',
-          body: JSON.stringify({ title, body, url: 'https://metturmeatbox.in/' })
-        });
-        status.className = 'text-xs font-bold text-emerald-700';
-        status.innerText = res.message || `Sent to ${res.sentCount || 0} customer device(s)!`;
-        status.classList.remove('hidden');
-        e.target.reset();
-      } catch (err) {
-        status.className = 'text-xs font-bold text-brand-red';
-        status.innerText = `Failed: ${err.message}`;
-        status.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> Send Now';
-      }
-    });
   </script>
 </body>
 </html>
