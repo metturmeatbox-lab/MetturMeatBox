@@ -2280,5 +2280,105 @@ let globalLocAutocomplete = null;
       }
     };
   </script>
+  <!-- Mobile App Install / Continue in Browser Popup -->
+<div id="mmb-install-banner" class="hidden fixed inset-x-0 bottom-0 z-[9998] p-3 sm:p-4">
+  <div class="max-w-md mx-auto bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 flex flex-col gap-3">
+    <div class="flex items-start gap-3">
+      <img src="./logo.webp" alt="Mettur MeatBox" class="w-12 h-12 rounded-xl object-cover border border-slate-100 shrink-0" />
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-brand-navy truncate">Install Mettur MeatBox App</h3>
+          <button type="button" id="mmb-close-banner" class="text-slate-400 hover:text-slate-600 p-1 -mr-1" aria-label="Close">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-snug mt-0.5">
+          Faster ordering, 1-tap access &amp; live tracking for fresh fish, mutton, chicken &amp; eggs.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button type="button" id="mmb-continue-browser" class="flex-1 py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
+        Continue with Browser
+      </button>
+      <button type="button" id="mmb-install-btn" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-red text-white text-xs font-bold hover:bg-brand-dark transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-download"></i> Install App
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const banner = document.getElementById('mmb-install-banner');
+    const installBtn = document.getElementById('mmb-install-btn');
+    const continueBtn = document.getElementById('mmb-continue-browser');
+    const closeBtn = document.getElementById('mmb-close-banner');
+
+    if (!banner || !installBtn || !continueBtn || !closeBtn) return;
+
+    // 1. Don't show if already running as installed app (PWA / WebAPK)
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    // 2. Only show on mobile devices
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    // 3. Don't annoy users who already clicked "Continue with Browser" this session
+    const dismissed = sessionStorage.getItem('mmb_install_dismissed') === '1';
+
+    let deferredPrompt = null;
+
+    // Capture Chrome's native PWA install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (isMobile && !isStandalone && !dismissed) {
+        banner.classList.remove('hidden');
+      }
+    });
+
+    // Fallback: still show banner after 2s on mobile even if beforeinstallprompt didn't fire
+    if (isMobile && !isStandalone && !dismissed) {
+      setTimeout(() => {
+        banner.classList.remove('hidden');
+      }, 2000);
+    }
+
+    // Install button click
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        // Trigger native Chrome "Install App" dialog
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (outcome === 'accepted') {
+          banner.classList.add('hidden');
+        }
+      } else {
+        // Fallback: download your hosted APK directly
+        // Make sure mettur-meatbox.apk is uploaded to your repo root!
+        const a = document.createElement('a');
+        a.href = './mettur-meatbox.apk';
+        a.download = 'MetturMeatBox.apk';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        banner.classList.add('hidden');
+      }
+    });
+
+    // Dismiss handlers
+    function dismissBanner() {
+      banner.classList.add('hidden');
+      sessionStorage.setItem('mmb_install_dismissed', '1');
+    }
+
+    continueBtn.addEventListener('click', dismissBanner);
+    closeBtn.addEventListener('click', dismissBanner);
+  })();
+</script>
 </body>
 </html>
