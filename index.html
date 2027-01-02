@@ -329,28 +329,30 @@
       </div>
     </div>
   </div>
-
-  <!-- MODAL 2: FULL-WIDTH LOCATION SEARCH OVERLAY -->
+<!-- MODAL 2: FULL-WIDTH LOCATION SEARCH OVERLAY -->
   <div id="locationSearchOverlay" class="hidden fixed inset-0 z-[80]">
     <div class="absolute inset-0 bg-black/40" onclick="closeLocationSearchOverlay()"></div>
     <div class="relative bg-white shadow-2xl w-full">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
+      <div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex items-center gap-2 sm:gap-3">
         <i class="fa-solid fa-magnifying-glass text-slate-500 text-sm shrink-0"></i>
         <input id="globalLocationSearchInput" type="text"
           placeholder="Search for your city, area, or street..."
-          class="flex-1 text-sm font-medium text-slate-900 outline-none py-2 bg-transparent" />
+          class="flex-1 min-w-0 text-sm font-medium text-slate-900 outline-none py-2 bg-transparent" />
         <button type="button" onclick="useCurrentGpsFromOverlay()"
-          class="hidden sm:flex items-center space-x-1.5 text-brand-red hover:bg-brand-soft px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition">
+          class="flex items-center space-x-1.5 text-brand-red bg-brand-soft sm:bg-transparent hover:bg-brand-soft px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition"
+          aria-label="Use current GPS location">
           <i class="fa-solid fa-crosshairs"></i>
-          <span>Use GPS</span>
+          <span>GPS</span>
         </button>
         <button type="button" onclick="closeLocationSearchOverlay()"
-          class="text-slate-500 hover:text-slate-900 text-xl px-2">
+          class="text-slate-500 hover:text-slate-900 text-xl px-1.5 sm:px-2 shrink-0"
+          aria-label="Close">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <!-- Red bar inside overlay when selected area is outside 5 km -->
-      <div id="overlayUnserviceableBar" class="hidden w-full bg-brand-red text-white text-xs font-bold text-center px-4 py-2.5">
+      <div id="overlayUnserviceableBar"
+        class="hidden w-full bg-brand-red text-white text-xs font-bold text-center leading-snug whitespace-normal break-words px-4 py-2.5">
         Sorry, we do not serve your area yet. We're working on it and hope to be able to serve you very soon!
       </div>
     </div>
