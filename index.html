@@ -1206,33 +1206,44 @@ let globalLocAutocomplete = null;
         return;
       }
 
+      const onSuccess = async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        capturedCoords = { lat, lng };
+
+        const distKm = getDistanceKm(HUB_CENTER.lat, HUB_CENTER.lng, lat, lng);
+        const isAvailable = distKm <= MAX_DELIVERY_KM;
+        const addr = await reverseGeocodeAddress(lat, lng);
+
+        const addrHouse = document.getElementById('addrHouse');
+        if (addrHouse && (forceRefresh || !addrHouse.value.trim()) && addr.shortAddr) {
+          addrHouse.value = addr.shortAddr;
+        }
+
+        updateLocationUI({
+          city: addr.city,
+          shortAddr: addr.shortAddr,
+          fullAddr: addr.fullAddr,
+          isAvailable,
+          distKm
+        });
+      };
+
+      const onError = () => {
+        // Fallback: retry with faster low-accuracy (network/Wi-Fi) location
+        navigator.geolocation.getCurrentPosition(
+          onSuccess,
+          () => {
+            updateLocationUI({ errorMsg: 'Location permission denied' });
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+        );
+      };
+
       navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          capturedCoords = { lat, lng };
-
-          const distKm = getDistanceKm(HUB_CENTER.lat, HUB_CENTER.lng, lat, lng);
-          const isAvailable = distKm <= MAX_DELIVERY_KM;
-          const addr = await reverseGeocodeAddress(lat, lng);
-
-          const addrHouse = document.getElementById('addrHouse');
-          if (addrHouse && (forceRefresh || !addrHouse.value.trim()) && addr.shortAddr) {
-            addrHouse.value = addr.shortAddr;
-          }
-
-          updateLocationUI({
-            city: addr.city,
-            shortAddr: addr.shortAddr,
-            fullAddr: addr.fullAddr,
-            isAvailable,
-            distKm
-          });
-        },
-        () => {
-          updateLocationUI({ errorMsg: 'Location permission denied' });
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: forceRefresh ? 0 : 300000 }
+        onSuccess,
+        onError,
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: forceRefresh ? 0 : 300000 }
       );
     }
 
