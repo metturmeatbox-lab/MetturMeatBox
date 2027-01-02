@@ -204,7 +204,7 @@
 
   <!-- TOP HEADER -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-    <!-- Row 1: Logo + Search + Account + Cart -->
+    <!-- Row 1: Logo + Search + Notification Bell + Account + Cart -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
       <!-- Logo -->
       <a href="./" class="flex items-center space-x-2.5 shrink-0">
@@ -232,8 +232,14 @@
         </div>
       </div>
 
-      <!-- Account & Cart Icons -->
-      <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
+      <!-- Notifications, Account & Cart Icons -->
+      <div class="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
+        <button type="button" onclick="requestMmbNotificationPermission()" title="Enable Order & Offer Alerts"
+          class="relative flex items-center justify-center text-slate-700 hover:text-brand-red p-2 rounded-lg hover:bg-slate-100 transition"
+          aria-label="Enable notifications">
+          <i class="fa-regular fa-bell text-base"></i>
+        </button>
+
         <button onclick="openAuthModal()"
           class="flex items-center space-x-1.5 text-xs font-bold text-slate-700 hover:text-brand-red px-2.5 py-2 rounded-lg hover:bg-slate-100 transition">
           <i class="fa-regular fa-user text-base"></i>
@@ -283,8 +289,8 @@
       </div>
     </div>
 
-  <!-- Mobile Location + Search + Quick Actions -->
-  <div class="md:hidden px-4 pb-3 space-y-2">
+    <!-- Mobile Location + Search + Quick Actions -->
+    <div class="md:hidden px-4 pb-3 space-y-2">
       <!-- Mobile Location Selector (hides on scroll) -->
       <div id="mobileLocationBar" class="overflow-hidden transition-all duration-200 max-h-20 opacity-100">
         <button type="button" onclick="openChangeLocationConfirm()"
@@ -316,6 +322,20 @@
       </div>
     </div>
   </header>
+
+  <!-- LIVE NOTIFICATION TOAST (Order status & Admin announcements) -->
+  <div id="mmb-toast" class="hidden fixed top-20 right-4 z-[9999] max-w-sm w-[calc(100%-2rem)] bg-white border-l-4 border-brand-red rounded-xl shadow-2xl p-4 flex items-start gap-3">
+    <div class="w-9 h-9 rounded-full bg-brand-soft text-brand-red flex items-center justify-center shrink-0">
+      <i id="mmb-toast-icon" class="fa-solid fa-bell text-sm"></i>
+    </div>
+    <div class="flex-1 min-w-0">
+      <p id="mmb-toast-title" class="text-xs font-black text-brand-navy">Update from Mettur MeatBox</p>
+      <p id="mmb-toast-body" class="text-[11px] text-slate-600 mt-0.5 leading-snug"></p>
+    </div>
+    <button type="button" onclick="document.getElementById('mmb-toast').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-sm">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
 
   <!-- FULL-WIDTH LOCATION AVAILABILITY BAR (RED WHEN OUTSIDE 5 KM / GREEN WHEN INSIDE) -->
   <div id="locationStatusBanner" class="hidden w-full px-4 py-2.5 text-xs font-bold text-center text-white bg-brand-red">
